@@ -92,11 +92,10 @@ h1, h2, h3, p { margin: 0; }
 .breadcrumbs .icon { width: .75rem; height: .75rem; }
 .topbar-preferences { display: flex; align-items: center; gap: .55rem; }
 .preference-control { position: relative; color: var(--muted); }
-.preference-control select { appearance: none; min-height: 2rem; padding: .25rem 1.55rem .25rem .55rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--text); font-size: .82rem; font-weight: 650; cursor: pointer; }
+.preference-control select { appearance: none; min-height: 2rem; padding: .25rem 1.55rem .25rem 1.7rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--text); font-size: .82rem; font-weight: 650; cursor: pointer; }
 .preference-control select:hover { background: var(--surface-hover); }
 .preference-control .icon { position: absolute; top: 50%; right: .37rem; width: .85rem; height: .85rem; transform: translateY(-50%); pointer-events: none; }
-.theme-control select { padding-left: 1.7rem; }
-.theme-control .appearance { left: .55rem; right: auto; }
+.preference-control .preference-icon { left: .55rem; right: auto; }
 .main { max-width: 101rem; margin-inline: auto; padding: 2.05rem clamp(1.35rem, 2.65vw, 2.65rem) 2.5rem; }
 .page-heading { display: flex; justify-content: space-between; align-items: end; gap: 1.1rem; margin-bottom: 1.55rem; }
 .page-heading h1 { font-size: clamp(2rem, 3.2vw, 2.5rem); font-weight: 730; line-height: 1.1; letter-spacing: -.057em; }
@@ -266,6 +265,8 @@ dialog p { margin-top: .45rem; color: var(--muted); line-height: 1.45; }
 .plus::before { width: 75%; height: 1.5px; inset: calc(50% - .75px) auto auto 12.5%; background: currentColor; }
 .plus::after { width: 1.5px; height: 75%; inset: 12.5% auto auto calc(50% - .75px); background: currentColor; }
 .appearance::before { inset: 9%; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.globe::before { inset: 9%; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; }
+.globe::after { inset: 9% 31%; border-inline: 1px solid currentColor; border-radius: 50%; }
 
 @media (max-width: 1220px) {
   .workspace { grid-template-columns: 11.6rem minmax(0, 1fr); }
