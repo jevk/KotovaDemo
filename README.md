@@ -4,7 +4,7 @@ Kotova auttaa siivoustyön esihenkilöä täyttämään avoimet vuorot ilman pä
 
 ## Kokeile demoa
 
-Avaa [demo](jevk.fi/kotovaDemo) selaimessa. Projektissa mukana oleva käännös toimii suoraan tiedostosta. Aloitusviikko on **7.–13. joulukuuta 2026**, ja suomenkielisessä näkymässä se näkyy muodossa **Viikko 50 (07.12.2026)**. Viikkotunnisteen päivämäärä on kyseisen ISO-viikon maanantai.
+Avaa [demo](https://jevk.fi/kotovaDemo) selaimessa. Projektissa mukana oleva käännös toimii suoraan tiedostosta. Aloitusviikko on **7.–13. joulukuuta 2026**, ja suomenkielisessä näkymässä se näkyy muodossa **Viikko 50 (07.12.2026)**. Viikkotunnisteen päivämäärä on kyseisen ISO-viikon maanantai.
 
 1. Valitse **Jokirannan klinikan** avoin vuoro maanantaina 7. joulukuuta.
 2. Valitse **Matti Meikäläinen**. Kotova näyttää hänen päällekkäisen vuoronsa **Vaahterapihassa** klo 10.00–12.00 ja estää valinnan vahvistamisen.
