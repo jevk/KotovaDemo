@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Siivousvuorojen suunnittelun demo kuvitteellisilla tiedoilla.">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>Vuorosuunnittelu · Kotova</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
@@ -25,36 +25,36 @@
           <button type="button" class="nav-item" data-view="management" aria-pressed="false"><i class="icon building" aria-hidden="true"></i><span data-copy="management">Hallinta</span></button>
         </nav>
       </div>
-      <div class="sidebar-footer">
-        <button type="button" class="reset-button" id="reset-demo"><i class="icon reset" aria-hidden="true"></i><span data-copy="resetDemo">Palauta demo</span></button>
-        <div class="demo-profile">
-          <span class="profile-avatar" aria-hidden="true">KD</span>
-          <span><strong>Kotova Demo</strong><small data-copy="fictionalWorkspace">Kuvitteellinen työtila</small></span>
-        </div>
-      </div>
     </aside>
 
     <div class="application">
       <header class="topbar">
         <div class="breadcrumbs"><span data-copy="workspace">Työtila</span><i class="icon chevron right" aria-hidden="true"></i><strong id="breadcrumb">Vuorosuunnittelu</strong></div>
-        <div class="topbar-actions">
-          <label class="locale-control">
-            <span class="sr-only" data-copy="language">Kieli</span>
-            <select id="language">
+        <div class="topbar-preferences">
+          <div class="preference-control">
+            <select id="language" data-label="language" aria-label="Kieli">
               <option value="fi" lang="fi">Suomi</option>
               <option value="en" lang="en">English</option>
               <option value="sv" lang="sv">Svenska</option>
             </select>
             <i class="icon chevron down" aria-hidden="true"></i>
-          </label>
-          <span class="demo-indicator"><i aria-hidden="true"></i><span data-copy="demoMode">Demotila</span></span>
+          </div>
+          <div class="preference-control theme-control">
+            <i class="icon appearance" aria-hidden="true"></i>
+            <select id="theme" data-label="theme" aria-label="Teema">
+              <option value="system" data-copy="systemTheme">Järjestelmä</option>
+              <option value="light" data-copy="lightTheme">Vaalea</option>
+              <option value="dark" data-copy="darkTheme">Tumma</option>
+            </select>
+            <i class="icon chevron down" aria-hidden="true"></i>
+          </div>
         </div>
       </header>
 
       <main id="main" class="main">
         <section class="page-heading" aria-labelledby="page-title">
           <div>
-            <h1 id="page-title">Vuorosuunnittelu</h1>
+            <h1 id="page-title" tabindex="-1">Vuorosuunnittelu</h1>
             <p id="page-description">Tarkista päivän tilanne ja osoita siivoojat avoimiin vuoroihin.</p>
           </div>
           <div class="heading-actions" id="planner-actions">
@@ -65,6 +65,7 @@
             </div>
             <button type="button" class="primary-button add-button" data-create="shift"><i class="icon plus" aria-hidden="true"></i><span data-copy="newShift">Uusi vuoro</span></button>
           </div>
+          <button type="button" class="secondary-button add-button" id="reset-demo" hidden><i class="icon reset" aria-hidden="true"></i><span data-copy="resetDemo">Palauta demo</span></button>
         </section>
 
         <div class="planner-layout" id="planner-page">

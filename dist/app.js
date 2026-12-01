@@ -10,12 +10,15 @@ const finnish = {
     planner: "Vuorosuunnittelu",
     openShifts: "Avoimet vuorot",
     resetDemo: "Palauta demo",
-    fictionalWorkspace: "Kuvitteellinen työtila",
     language: "Kieli",
-    demoMode: "Demotila",
+    theme: "Teema",
+    systemTheme: "Järjestelmä",
+    lightTheme: "Vaalea",
+    darkTheme: "Tumma",
     plannerDescription: "Tarkista päivän tilanne ja osoita siivoojat avoimiin vuoroihin.",
     openDescription: "Katso päivän vuorot, joihin tarvitaan siivooja.",
     weekNavigation: "Viikon valinta",
+    week: "Viikko",
     previousWeek: "Edellinen viikko",
     nextWeek: "Seuraava viikko",
     dayOfWeek: "Viikonpäivän valinta",
@@ -98,12 +101,15 @@ const english = {
     planner: "Shift planner",
     openShifts: "Open shifts",
     resetDemo: "Reset demo",
-    fictionalWorkspace: "Fictional workspace",
     language: "Language",
-    demoMode: "Demo mode",
+    theme: "Theme",
+    systemTheme: "System",
+    lightTheme: "Light",
+    darkTheme: "Dark",
     plannerDescription: "Plan daily coverage and assign cleaners to open shifts.",
     openDescription: "See which shifts still need a cleaner on the selected day.",
     weekNavigation: "Week navigation",
+    week: "Week",
     previousWeek: "Previous week",
     nextWeek: "Next week",
     dayOfWeek: "Select a day of the week",
@@ -186,12 +192,15 @@ const swedish = {
     planner: "Schemaplanering",
     openShifts: "Lediga pass",
     resetDemo: "Återställ demo",
-    fictionalWorkspace: "Fiktiv arbetsyta",
     language: "Språk",
-    demoMode: "Demoläge",
+    theme: "Tema",
+    systemTheme: "System",
+    lightTheme: "Ljust",
+    darkTheme: "Mörkt",
     plannerDescription: "Se dagens bemanning och tilldela städare till lediga pass.",
     openDescription: "Se vilka pass som behöver en städare den valda dagen.",
     weekNavigation: "Välj vecka",
+    week: "Vecka",
     previousWeek: "Föregående vecka",
     nextWeek: "Nästa vecka",
     dayOfWeek: "Välj veckodag",
@@ -458,11 +467,13 @@ var Kotova;
     const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift } = Kotova;
     const assignmentsKey = "kotova-demo-assignments-v1";
     const languageKey = "kotova-demo-language-v1";
+    const themeKey = "kotova-demo-theme-v1";
     const demoShiftId = "mon-riverside";
     function element(id) {
         return document.getElementById(id);
     }
     const language = element("language");
+    const theme = element("theme");
     const days = element("week-days");
     const list = element("shift-list");
     const details = element("shift-details");
@@ -576,9 +587,14 @@ var Kotova;
     function renderWeek() {
         const weekday = dateFormat({ weekday: "short" });
         const accessibleDate = dateFormat({ weekday: "long", day: "numeric", month: "long" });
-        const range = dateFormat({ day: "numeric", month: "short", year: "numeric" });
+        const thursday = parseDate(shiftDay(week, 3));
+        const yearStart = new Date(thursday);
+        yearStart.setUTCMonth(0, 1);
+        const dayOfYear = (thursday.getTime() - yearStart.getTime()) / 86_400_000 + 1;
+        const weekNumber = String(Math.ceil(dayOfYear / 7)).padStart(2, "0");
+        const [year, month, dayOfMonth] = week.split("-");
         const end = shiftDay(week, 6);
-        setText("week-label", range.formatRange(parseDate(week), parseDate(end)));
+        setText("week-label", `${text().week} ${weekNumber} (${dayOfMonth}.${month}.${year})`);
         setText("open-count", state.timetable.shifts.filter(shift => shift.date >= week && shift.date <= end && isOpen(shift)).length);
         days.innerHTML = Array.from({ length: 7 }, (_, index) => {
             const date = shiftDay(week, index);
@@ -610,6 +626,7 @@ var Kotova;
         setText("breadcrumb", title);
         setText("page-description", managing ? copy.managementDescription : view === "open" ? copy.openDescription : copy.plannerDescription);
         element("planner-actions").hidden = managing;
+        element("reset-demo").hidden = !managing;
         element("planner-page").hidden = managing;
         element("management-page").hidden = !managing;
         document.querySelectorAll("[data-view]").forEach(button => {
@@ -815,6 +832,24 @@ var Kotova;
         localizePage();
         render();
     });
+    function applyTheme(preference) {
+        const root = document.documentElement;
+        if (preference === "light" || preference === "dark") {
+            root.dataset.theme = preference;
+            theme.value = preference;
+        }
+        else {
+            delete root.dataset.theme;
+            theme.value = "system";
+        }
+    }
+    theme.addEventListener("change", () => {
+        applyTheme(theme.value);
+        try {
+            localStorage.setItem(themeKey, theme.value);
+        }
+        catch { /* The choice still applies on this page. */ }
+    });
     function createTextField(label, name, limit) {
         return `<label>${label}<input type="text" name="${name}" maxlength="${limit}" required></label>`;
     }
@@ -979,6 +1014,7 @@ var Kotova;
                 selectedShiftId = demoShiftId;
                 selectedWorker = undefined;
                 render();
+                element("page-title").focus();
                 notifySaved(text().resetDone);
             });
         }
@@ -991,11 +1027,19 @@ var Kotova;
             void resetDemo();
     });
     window.addEventListener("storage", event => {
+        if (event.key === themeKey || event.key === null)
+            applyTheme(event.newValue);
         if (event.key === assignmentsKey || event.key === null) {
             reloadState();
             render();
         }
     });
+    try {
+        applyTheme(localStorage.getItem(themeKey));
+    }
+    catch {
+        applyTheme(null);
+    }
     reloadState();
     localizePage();
     render();

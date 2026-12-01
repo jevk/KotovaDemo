@@ -2,6 +2,7 @@
   const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift } = Kotova;
   const assignmentsKey = "kotova-demo-assignments-v1";
   const languageKey = "kotova-demo-language-v1";
+  const themeKey = "kotova-demo-theme-v1";
   const demoShiftId = "mon-riverside";
 
   function element<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -9,6 +10,7 @@
   }
 
   const language = element<HTMLSelectElement>("language");
+  const theme = element<HTMLSelectElement>("theme");
   const days = element("week-days");
   const list = element("shift-list");
   const details = element("shift-details");
@@ -132,9 +134,14 @@
   function renderWeek() {
     const weekday = dateFormat({ weekday: "short" });
     const accessibleDate = dateFormat({ weekday: "long", day: "numeric", month: "long" });
-    const range = dateFormat({ day: "numeric", month: "short", year: "numeric" });
+    const thursday = parseDate(shiftDay(week, 3));
+    const yearStart = new Date(thursday);
+    yearStart.setUTCMonth(0, 1);
+    const dayOfYear = (thursday.getTime() - yearStart.getTime()) / 86_400_000 + 1;
+    const weekNumber = String(Math.ceil(dayOfYear / 7)).padStart(2, "0");
+    const [year, month, dayOfMonth] = week.split("-");
     const end = shiftDay(week, 6);
-    setText("week-label", range.formatRange(parseDate(week), parseDate(end)));
+    setText("week-label", `${text().week} ${weekNumber} (${dayOfMonth}.${month}.${year})`);
     setText("open-count", state.timetable.shifts.filter(shift => shift.date >= week && shift.date <= end && isOpen(shift)).length);
 
     days.innerHTML = Array.from({ length: 7 }, (_, index) => {
@@ -169,6 +176,7 @@
     setText("breadcrumb", title);
     setText("page-description", managing ? copy.managementDescription : view === "open" ? copy.openDescription : copy.plannerDescription);
     element("planner-actions").hidden = managing;
+    element("reset-demo").hidden = !managing;
     element("planner-page").hidden = managing;
     element("management-page").hidden = !managing;
     document.querySelectorAll<HTMLElement>("[data-view]").forEach(button => {
@@ -379,6 +387,22 @@
     render();
   });
 
+  function applyTheme(preference: string | null) {
+    const root = document.documentElement;
+    if (preference === "light" || preference === "dark") {
+      root.dataset.theme = preference;
+      theme.value = preference;
+    } else {
+      delete root.dataset.theme;
+      theme.value = "system";
+    }
+  }
+
+  theme.addEventListener("change", () => {
+    applyTheme(theme.value);
+    try { localStorage.setItem(themeKey, theme.value); } catch { /* The choice still applies on this page. */ }
+  });
+
   function createTextField(label: string, name: string, limit: number) {
     return `<label>${label}<input type="text" name="${name}" maxlength="${limit}" required></label>`;
   }
@@ -549,6 +573,7 @@
         selectedShiftId = demoShiftId;
         selectedWorker = undefined;
         render();
+        element("page-title").focus();
         notifySaved(text().resetDone);
       });
     } catch {
@@ -561,12 +586,14 @@
   });
 
   window.addEventListener("storage", event => {
+    if (event.key === themeKey || event.key === null) applyTheme(event.newValue);
     if (event.key === assignmentsKey || event.key === null) {
       reloadState();
       render();
     }
   });
 
+  try { applyTheme(localStorage.getItem(themeKey)); } catch { applyTheme(null); }
   reloadState();
   localizePage();
   render();
