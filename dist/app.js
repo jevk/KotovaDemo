@@ -93,7 +93,6 @@ const finnish = {
     available: "Vapaa",
     busy: "Varattu",
     confirmAssignment: "Vahvista valinta",
-    removeAssignment: "Avaa vuoro uudelleen",
     conflictTitle: "Päällekkäinen vuoro",
     adjustCrew: "Poista varatut siivoojat valinnasta.",
     updateFailed: "Vuoroa ei voitu päivittää.",
@@ -199,7 +198,6 @@ const english = {
     available: "Available",
     busy: "Booked",
     confirmAssignment: "Confirm assignment",
-    removeAssignment: "Reopen shift",
     conflictTitle: "Overlapping shift",
     adjustCrew: "Deselect the booked cleaners to continue.",
     updateFailed: "The shift could not be updated.",
@@ -305,7 +303,6 @@ const swedish = {
     available: "Tillgänglig",
     busy: "Bokad",
     confirmAssignment: "Bekräfta tilldelning",
-    removeAssignment: "Öppna passet igen",
     conflictTitle: "Överlappande pass",
     adjustCrew: "Avmarkera de bokade städarna för att fortsätta.",
     updateFailed: "Passet kunde inte uppdateras.",
@@ -1028,7 +1025,6 @@ var Kotova;
           <div class="assignment-footer">
             <p class="crew-selection" id="crew-selection" role="status"></p>
             <button type="submit" class="primary-button" id="confirm-assignment" disabled>${copy.confirmAssignment}</button>
-            ${crew.length ? `<button type="button" class="secondary-button" id="remove-assignment">${copy.removeAssignment}</button>` : ""}
           </div>
         </form>`}
       </div>`;
@@ -1064,9 +1060,6 @@ var Kotova;
         form.addEventListener("submit", event => {
             event.preventDefault();
             void saveAssignment(shift, [...workerSelection(shift)]);
-        });
-        document.getElementById("remove-assignment")?.addEventListener("click", () => {
-            void saveAssignment(shift, []);
         });
         filterCandidates();
         renderAssignmentState(shift);

@@ -207,7 +207,6 @@ h1, h2, h3, p { margin: 0; }
 .primary-button:disabled { border-color: var(--line); color: var(--muted); background: var(--surface-muted); }
 .secondary-button { border: 1px solid var(--line); background: var(--surface); color: var(--green); }
 .secondary-button:hover { background: var(--surface-hover); }
-.assignment-footer .secondary-button { min-height: 2.2rem; }
 .details-empty { color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .details-empty p { padding: 1rem; }
 .notice { position: fixed; z-index: 3; right: 1.25rem; bottom: 1.25rem; max-width: min(24rem, calc(100vw - 2.5rem)); padding: .72rem .92rem; border-radius: .53rem; background: var(--action-bg); color: var(--action-text); box-shadow: 0 5px 25px var(--shadow); font-size: .89rem; line-height: 1.4; }

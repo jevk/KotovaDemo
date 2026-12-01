@@ -315,7 +315,6 @@
           <div class="assignment-footer">
             <p class="crew-selection" id="crew-selection" role="status"></p>
             <button type="submit" class="primary-button" id="confirm-assignment" disabled>${copy.confirmAssignment}</button>
-            ${crew.length ? `<button type="button" class="secondary-button" id="remove-assignment">${copy.removeAssignment}</button>` : ""}
           </div>
         </form>`}
       </div>`;
@@ -348,9 +347,6 @@
     form.addEventListener("submit", event => {
       event.preventDefault();
       void saveAssignment(shift, [...workerSelection(shift)]);
-    });
-    document.getElementById("remove-assignment")?.addEventListener("click", () => {
-      void saveAssignment(shift, []);
     });
     filterCandidates();
     renderAssignmentState(shift);
