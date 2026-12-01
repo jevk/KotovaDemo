@@ -1,7 +1,3 @@
-# Kotovan siivousvuorodemo
-
-Kotova auttaa siivoustyön esihenkilöä täyttämään avoimet vuorot ilman päällekkäisiä varauksia. Demon päivävuorot, siivoojat ja kohteet ovat kuvitteellisia. Oletuskieli on suomi. Kielivalikosta voi valita myös englannin tai ruotsin. Teema seuraa oletuksena järjestelmän asetusta. Ylävalikosta voi valita vaalean tai tumman teeman.
-
 ## Kokeile demoa
 
 Avaa [demo](https://jevk.fi/kotovaDemo) selaimessa. Projektissa mukana oleva käännös toimii suoraan tiedostosta. Aloitusviikko on **7.–13. joulukuuta 2026**, ja suomenkielisessä näkymässä se näkyy muodossa **Viikko 50 (07.12.2026)**. Viikkotunnisteen päivämäärä on kyseisen ISO-viikon maanantai.
