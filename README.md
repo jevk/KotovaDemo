@@ -1,27 +1,27 @@
-# Kotova cleaning shift demo
+# Kotovan siivousvuorodemo
 
-Kotova helps a cleaning supervisor fill open shifts without double-booking cleaners. The demo covers daytime shifts for fictional sites and staff. Finnish is the default language. The language picker also offers English and Swedish. The theme follows your system by default, with Light and Dark options in the header.
+Kotova auttaa siivoustyön esihenkilöä täyttämään avoimet vuorot ilman päällekkäisiä varauksia. Demon päivävuorot, siivoojat ja kohteet ovat kuvitteellisia. Oletuskieli on suomi. Kielivalikosta voi valita myös englannin tai ruotsin. Teema seuraa oletuksena järjestelmän asetusta. Ylävalikosta voi valita vaalean tai tumman teeman.
 
-## Try it
+## Kokeile demoa
 
-Open [the demo](dist/index.html) in a browser. The checked-in build runs directly from the file. The starting week is **7–13 December 2026**, shown as **Viikko 50 (07.12.2026)** in Finnish. The date in the week label is the Monday of that ISO week.
+Avaa [demo](dist/index.html) selaimessa. Projektissa mukana oleva käännös toimii suoraan tiedostosta. Aloitusviikko on **7.–13. joulukuuta 2026**, ja suomenkielisessä näkymässä se näkyy muodossa **Viikko 50 (07.12.2026)**. Viikkotunnisteen päivämäärä on kyseisen ISO-viikon maanantai.
 
-1. Select the open **Jokirannan klinikka** shift on Monday, 7 December.
-2. Select **Matti Meikäläinen**. Kotova shows his overlapping **Vaahterapiha** shift from 10:00 to 12:00 and blocks confirmation.
-3. Clear Matti's selection. Use the search box above the assignment checklist to find **Liisa Mallinen** and **Teppo Testaaja**, select both, then confirm. Their names are saved together and the Monday coverage counts update immediately.
-4. Open **Management** and add a fictional cleaner and site. Return to the planner, choose **New shift**, and type in the site and cleaner pickers to find both records. You can also leave the cleaner blank to create an open shift.
+1. Valitse **Jokirannan klinikan** avoin vuoro maanantaina 7. joulukuuta.
+2. Valitse **Matti Meikäläinen**. Kotova näyttää hänen päällekkäisen vuoronsa **Vaahterapihassa** klo 10.00–12.00 ja estää valinnan vahvistamisen.
+3. Poista Matti valinnasta. Etsi **Liisa Mallinen** ja **Teppo Testaaja** siivoojalistan yläpuolella olevasta hakukentästä, valitse molemmat ja vahvista valinta. Molemmat tallennetaan vuoroon samalla kertaa, ja maanantain vuorotilanne päivittyy heti.
+4. Siirry **Hallinta**-sivulle ja lisää kuvitteellinen siivooja ja kohde. Palaa vuorosuunnitteluun, valitse **Uusi vuoro** ja hae lisäämäsi tiedot kohde- ja siivoojakentistä. Voit luoda avoimen vuoron jättämällä siivoojan valitsematta.
 
-New shifts must start from the current time onward. Completed shifts stay visible with their assignments locked. The planner uses Helsinki time.
+Uudet vuorot voivat alkaa aikaisintaan nykyhetkestä. Päättyneet vuorot näkyvät vuorolistassa, ja niiden siivoojavalinnat on lukittu. Vuorosuunnittelu käyttää Helsingin aikaa.
 
-Use **Reset demo** in **Management** to restore the seed data. It preserves your language and theme choices.
+Palauta esimerkkitiedot valitsemalla **Hallinta**-sivulla **Palauta demo**. Kielivalinta ja teema säilyvät.
 
-## Implementation
+## Toteutus
 
-The demo is a static browser app using TypeScript, HTML, and CSS. The TypeScript model has `Worker`, `Site`, `Shift`, and `Timetable` classes. Each shift references a site and a worker array. The timetable checks every assigned worker before saving a shift or a crew change.
+Demo on staattinen selainsovellus, joka on toteutettu TypeScriptillä, HTML:llä ja CSS:llä. TypeScript-mallissa on luokat `Worker`, `Site`, `Shift` ja `Timetable`. Jokainen vuoro viittaa kohteeseen ja siivoojalistaan. Vuorosuunnittelu tarkistaa kunkin valitun siivoojan vuorot ennen uuden vuoron tai siivoojamuutoksen tallentamista.
 
-Browser storage keeps the fictional records and preferences on the current browser and origin. The application has no backend, sends no application data over the network, and uses no business system integrations. Enter fictional details when trying the management forms.
+Kuvitteelliset tiedot ja asetukset tallennetaan selaimeen selainprofiili- ja sivustokohtaisesti. Sovelluksella ei ole taustapalvelinta tai yhteyksiä yrityksen järjestelmiin, eikä se lähetä sovellustietoja verkon kautta. Käytä hallintalomakkeita kokeillessasi kuvitteellisia tietoja.
 
-To change the TypeScript source and rebuild, run:
+Voit kääntää TypeScript-lähdekoodiin tehdyt muutokset ja tarkistaa tyypit seuraavilla komennoilla.
 
 ```sh
 npm ci
@@ -29,8 +29,8 @@ npm run build
 npm run check
 ```
 
-## Testing and scope
+## Testaus ja rajaus
 
-Verified the TypeScript build and exercised the demo in Chromium at desktop and mobile widths. Browser checks covered searchable pickers, crew selection and overlap rejection, saved single-worker assignments, Helsinki time limits, all three locales, theme preferences, ISO week rollover, reset, and direct file launch.
+TypeScript-käännös on tarkistettu ja demoa on kokeiltu Chromiumissa työpöytä- ja mobiilinäkymissä. Selaintesteissä tarkistettiin valintakenttien haku, usean siivoojan valinta, päällekkäisten varausten esto, aiemmin tallennetut yhden siivoojan vuorot, Helsingin aikaan perustuvat aikarajat, kaikki kolme kieltä, teemavalinnat, ISO-viikkojen vaihtuminen, demon palautus ja käynnistys suoraan tiedostosta.
 
-Management supports adding, editing, and deleting cleaners and sites. Deleting a record removes it from Management and new shift pickers. Shifts that already reference the record keep those details. Overnight shifts, travel time between sites, and a shared multi-user schedule are outside this demo’s scope.
+Hallinnassa voi lisätä, muokata ja poistaa siivoojia ja kohteita. Poistettu tieto katoaa hallinnasta ja uusien vuorojen valintakentistä. Aiemmin luoduissa vuoroissa tieto säilyy. Demon rajauksen ulkopuolelle jäävät yön yli jatkuvat vuorot, siirtymäajat kohteiden välillä ja usean käyttäjän yhteinen vuorosuunnittelu.
