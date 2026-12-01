@@ -4,6 +4,7 @@
   const languageKey = "kotova-demo-language-v1";
   const themeKey = "kotova-demo-theme-v1";
   const demoShiftId = "mon-riverside";
+  const nameOrder = new Intl.Collator("fi", { sensitivity: "base" });
 
   function element<T extends HTMLElement = HTMLElement>(id: string): T {
     return document.getElementById(id) as T;
@@ -240,13 +241,23 @@
     return state.sites.filter(site => !state.removedSiteIds.includes(site.id));
   }
 
+  function sortEntries<T extends { id: string; name: string }>(entries: T[], assignedIds: ReadonlySet<string>) {
+    return entries.sort((left, right) => {
+      const byAssignment = Number(assignedIds.has(right.id)) - Number(assignedIds.has(left.id));
+      return byAssignment || nameOrder.compare(left.name, right.name);
+    });
+  }
+
   function renderManagement() {
+    const shifts = state.timetable.shifts;
+    const assignedWorkers = new Set(shifts.flatMap(shift => shift.worker.map(person => person.id)));
+    const assignedSites = new Set(shifts.map(shift => shift.site.id));
     const chevron = '<i class="icon chevron right" aria-hidden="true"></i>';
-    element("managed-workers").innerHTML = activeWorkers().map(cleaner =>
+    element("managed-workers").innerHTML = sortEntries(activeWorkers(), assignedWorkers).map(cleaner =>
       `<li><button type="button" class="management-entry" data-edit="worker" data-record-id="${html(cleaner.id)}">
         ${avatar(cleaner)}<strong>${html(cleaner.name)}</strong>${chevron}</button></li>`).join("") ||
       `<li class="management-empty">${text().noWorkers}</li>`;
-    element("managed-sites").innerHTML = activeSites().map(site =>
+    element("managed-sites").innerHTML = sortEntries(activeSites(), assignedSites).map(site =>
       `<li><button type="button" class="management-entry" data-edit="site" data-record-id="${html(site.id)}">
         <span class="site-icon"><i class="icon building" aria-hidden="true"></i></span>
         <span><strong>${html(site.name)}</strong><small>${html(site.location)}</small></span>${chevron}</button></li>`).join("") ||
@@ -277,6 +288,7 @@
     const site = shift.site;
     const siteDetails = site.details[locale];
     const crew = shift.worker;
+    const assignedIds = new Set(crew.map(person => person.id));
     const selection = workerSelection(shift);
     const now = Date.now();
     const ended = shift.hasEnded(now);
@@ -306,7 +318,7 @@
               <span class="sr-only">${copy.searchCleaners}</span>
               <input type="search" id="assignment-search" placeholder="${copy.searchCleaners}" value="${html(assignmentQuery)}">
             </label>
-            <div class="assignment-candidates">${activeWorkers(crew).map(cleaner => candidate(shift, cleaner, selection)).join("")}</div>
+            <div class="assignment-candidates">${sortEntries(activeWorkers(crew), assignedIds).map(cleaner => candidate(shift, cleaner, selection)).join("")}</div>
             <p class="search-empty" id="assignment-empty" role="status" hidden>${copy.noMatches}</p>
           </fieldset>
           <div class="conflict-message" id="conflict" role="status" aria-atomic="true" hidden>
