@@ -39,7 +39,7 @@ const finnish = {
     open: "Avoin",
     unassigned: "Ei siivoojaa",
     management: "Hallinta",
-    managementDescription: "Lisää kuvitteellisia siivoojia ja kohteita vuorosuunnittelua varten.",
+    managementDescription: "Lisää siivoojia ja kohteita vuorosuunnittelua varten.",
     workers: "Siivoojat",
     sites: "Kohteet",
     newWorker: "Uusi siivooja",
@@ -70,7 +70,7 @@ const finnish = {
     saveShift: "Luo vuoro",
     completeFields: "Täytä kaikki kentät.",
     invalidTime: "Valitse kelvollinen päivä ja päättymisaika, joka on alkamisajan jälkeen.",
-    pastStart: "Valitse vuorolle tuleva alkamisaika.",
+    pastStart: "Vuoroja ei voi luoda menneisyyteen.",
     shiftLocked: "Vuoro on päättynyt. Siivoojien valinnat on lukittu.",
     invalidSelection: "Valitse kohde ja siivooja uudelleen tai jätä vuoro avoimeksi.",
     adjustShift: "Vaihda siivoojaa tai aikaa, tai jätä vuoro avoimeksi.",
@@ -143,7 +143,7 @@ const english = {
     open: "Open",
     unassigned: "Unassigned",
     management: "Management",
-    managementDescription: "Add fictional cleaners and sites to use when planning shifts.",
+    managementDescription: "Add cleaners and sites to use when planning shifts.",
     workers: "Cleaners",
     sites: "Sites",
     newWorker: "New cleaner",
@@ -174,7 +174,7 @@ const english = {
     saveShift: "Create shift",
     completeFields: "Fill in all fields.",
     invalidTime: "Choose a valid date and an end time after the start time.",
-    pastStart: "Choose a start time from now onward.",
+    pastStart: "Shifts cannot be created in the past.",
     shiftLocked: "This shift has ended. Its assignment is locked.",
     invalidSelection: "Select the site and cleaner again, or leave the shift open.",
     adjustShift: "Choose a different cleaner or time, or leave the shift open.",
@@ -247,7 +247,7 @@ const swedish = {
     open: "Ledigt",
     unassigned: "Ingen städare",
     management: "Administration",
-    managementDescription: "Lägg till fiktiva städare och objekt att använda vid schemaplanering.",
+    managementDescription: "Lägg till städare och objekt att använda vid schemaplanering.",
     workers: "Städare",
     sites: "Objekt",
     newWorker: "Ny städare",
@@ -278,7 +278,7 @@ const swedish = {
     saveShift: "Skapa pass",
     completeFields: "Fyll i alla fält.",
     invalidTime: "Välj ett giltigt datum och en sluttid efter starttiden.",
-    pastStart: "Välj en starttid från och med nu.",
+    pastStart: "Pass kan inte skapas med en starttid som har passerat.",
     shiftLocked: "Passet har avslutats. Tilldelningen är låst.",
     invalidSelection: "Välj objekt och städare igen eller lämna passet ledigt.",
     adjustShift: "Välj en annan städare eller tid, eller lämna passet ledigt.",
@@ -1469,6 +1469,14 @@ var Kotova;
     });
     element("delete-entry").addEventListener("click", () => { void deleteEntry(); });
     element("cancel-create").addEventListener("click", () => createDialog.close());
+    createForm.addEventListener("invalid", event => {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement) || field.name !== "date" || !field.validity.rangeUnderflow)
+            return;
+        event.preventDefault();
+        createError(text().pastStart);
+        field.focus();
+    }, true);
     createForm.addEventListener("submit", event => {
         event.preventDefault();
         void saveNewEntry();

@@ -744,6 +744,13 @@
   });
   element("delete-entry").addEventListener("click", () => { void deleteEntry(); });
   element("cancel-create").addEventListener("click", () => createDialog.close());
+  createForm.addEventListener("invalid", event => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement) || field.name !== "date" || !field.validity.rangeUnderflow) return;
+    event.preventDefault();
+    createError(text().pastStart);
+    field.focus();
+  }, true);
   createForm.addEventListener("submit", event => {
     event.preventDefault();
     void saveNewEntry();
