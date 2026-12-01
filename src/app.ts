@@ -1,5 +1,5 @@
 (() => {
-  const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift } = Kotova;
+  const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift, currentSiteDate, attachSearchPicker, normalizeSearch } = Kotova;
   const assignmentsKey = "kotova-demo-assignments-v1";
   const languageKey = "kotova-demo-language-v1";
   const themeKey = "kotova-demo-theme-v1";
@@ -27,8 +27,10 @@
   let week = firstDay;
   let view: "all" | "open" | "management" = "all";
   let selectedShiftId: string | undefined = demoShiftId;
-  let selectedWorker: Kotova.Worker | undefined;
+  let selectedWorkerIds: Set<string> | undefined;
+  let assignmentQuery = "";
   let noticeTimer: number | undefined;
+  let shiftEndTimer: number | undefined;
   type EntryKind = "worker" | "site" | "shift";
   let createKind: EntryKind = "shift";
 
@@ -87,7 +89,20 @@
 
   function formatTime(shift: Kotova.Shift) { return `${shift.start}–${shift.end}`; }
 
-  function isOpen(shift: Kotova.Shift) { return shift.worker === null; }
+  function isOpen(shift: Kotova.Shift) { return shift.worker.length === 0; }
+
+  function crewNames(crew: readonly Kotova.Worker[]) {
+    return new Intl.ListFormat(locale).format(crew.map(person => person.name));
+  }
+
+  function clearAssignmentDraft() {
+    selectedWorkerIds = undefined;
+    assignmentQuery = "";
+  }
+
+  function workerSelection(shift: Kotova.Shift) {
+    return selectedWorkerIds ?? new Set(shift.worker.map(person => person.id));
+  }
 
   function status(shift: Kotova.Shift) {
     return isOpen(shift)
@@ -159,11 +174,14 @@
 
   function shiftRow(shift: Kotova.Shift) {
     const copy = text();
-    const cleaner = shift.worker;
+    const [cleaner, ...additional] = shift.worker;
     return `<button class="shift-row" type="button" data-shift="${html(shift.id)}" aria-controls="shift-details" aria-pressed="${shift.id === selectedShiftId}">
       <span class="shift-time">${formatTime(shift)}</span>
       <span class="shift-site"><strong>${html(shift.site.name)}</strong><small>${html(shift.site.details[locale].type)}</small></span>
-      <span class="shift-cleaner ${cleaner ? "" : "unassigned"}">${cleaner ? avatar(cleaner) : ""}<span>${html(cleaner?.name ?? copy.unassigned)}</span></span>
+      <span class="shift-cleaner ${cleaner ? "" : "unassigned"}"${additional.length ? ` title="${html(crewNames(shift.worker))}"` : ""}>
+        ${cleaner ? avatar(cleaner) : ""}<span class="shift-cleaner-name">${html(cleaner?.name ?? copy.unassigned)}</span>
+        ${additional.length ? `<span class="crew-count" aria-hidden="true">+${additional.length}</span><span class="sr-only">, ${html(crewNames(additional))}</span>` : ""}
+      </span>
       ${status(shift)}<i class="icon chevron right" aria-hidden="true"></i>
     </button>`;
   }
@@ -184,6 +202,7 @@
     });
 
     if (managing) {
+      window.clearTimeout(shiftEndTimer);
       renderManagement();
       return;
     }
@@ -192,7 +211,7 @@
     const open = dailyShifts.filter(isOpen);
     const visibleShifts = view === "open" ? open : dailyShifts;
     const selected = visibleShifts.find(shift => shift.id === selectedShiftId) ?? visibleShifts.find(isOpen) ?? visibleShifts[0];
-    if (selectedShiftId !== selected?.id) selectedWorker = undefined;
+    if (selectedShiftId !== selected?.id) clearAssignmentDraft();
     selectedShiftId = selected?.id;
 
     setText("metric-total", dailyShifts.length);
@@ -217,19 +236,20 @@
         <div><strong>${html(site.name)}</strong><p>${html(site.location)}</p></div></li>`).join("");
   }
 
-  function candidate(shift: Kotova.Shift, cleaner: Kotova.Worker) {
+  function candidate(shift: Kotova.Shift, cleaner: Kotova.Worker, selection: Set<string>) {
     const copy = text();
-    const current = shift.worker?.id === cleaner.id;
+    const current = shift.worker.some(person => person.id === cleaner.id);
     const conflict = state.timetable.findConflict(shift, cleaner);
     const candidateState = current ? copy.current : conflict ? copy.busy : copy.available;
     return `<label class="candidate">
-      <input type="radio" name="cleaner" value="${html(cleaner.id)}" ${cleaner.id === selectedWorker?.id ? "checked" : ""}>
+      <input type="checkbox" name="cleaner" value="${html(cleaner.id)}" ${selection.has(cleaner.id) ? "checked" : ""}>
       ${avatar(cleaner)}<span class="candidate-name">${html(cleaner.name)}</span>
       <span class="candidate-state ${current ? "current" : conflict ? "conflict" : ""}">${candidateState}</span>
     </label>`;
   }
 
   function renderDetails(shift: Kotova.Shift | undefined) {
+    window.clearTimeout(shiftEndTimer);
     const copy = text();
     const heading = `<header class="details-heading"><h2 id="details-title" tabindex="-1">${copy.shiftDetails}</h2></header>`;
     if (!shift) {
@@ -239,7 +259,10 @@
 
     const site = shift.site;
     const siteDetails = site.details[locale];
-    const currentWorker = shift.worker;
+    const crew = shift.worker;
+    const selection = workerSelection(shift);
+    const now = Date.now();
+    const ended = shift.hasEnded(now);
     const date = dateFormat({ day: "numeric", month: "short", year: "numeric" }).format(parseDate(shift.date));
     details.innerHTML = `${heading}
       <div class="details-body">
@@ -254,78 +277,120 @@
           <div><dt>${copy.address}</dt><dd>${html(site.location)}</dd></div>
           <div><dt>${copy.tasks}</dt><dd>${html(siteDetails.tasks)}</dd></div>
         </dl>
-        <form class="assignment" id="assignment">
+        ${ended ? `<div class="locked-assignment">
+          <strong>${copy.workers}</strong>
+          <span>${html(crew.length ? crewNames(crew) : copy.unassigned)}</span>
+          <p>${copy.shiftLocked}</p>
+        </div>` : `<form class="assignment" id="assignment">
           <fieldset>
-            <legend>${currentWorker ? copy.reassignCleaner : copy.assignCleaner}</legend>
+            <legend>${crew.length ? copy.reassignCleaner : copy.assignCleaner}</legend>
             <p class="assignment-help">${copy.chooseCleaner}</p>
-            ${state.workers.map(cleaner => candidate(shift, cleaner)).join("")}
+            <label class="assignment-search">
+              <span class="sr-only">${copy.searchCleaners}</span>
+              <input type="search" id="assignment-search" placeholder="${copy.searchCleaners}" value="${html(assignmentQuery)}">
+            </label>
+            <div class="assignment-candidates">${state.workers.map(cleaner => candidate(shift, cleaner, selection)).join("")}</div>
+            <p class="search-empty" id="assignment-empty" role="status" hidden>${copy.noMatches}</p>
           </fieldset>
           <div class="conflict-message" id="conflict" role="status" aria-atomic="true" hidden>
             <strong>${copy.conflictTitle}</strong><span id="conflict-detail"></span>
           </div>
           <div class="assignment-footer">
+            <p class="crew-selection" id="crew-selection" role="status"></p>
             <button type="submit" class="primary-button" id="confirm-assignment" disabled>${copy.confirmAssignment}</button>
-            ${currentWorker ? `<button type="button" class="secondary-button" id="remove-assignment">${copy.removeAssignment}</button>` : ""}
+            ${crew.length ? `<button type="button" class="secondary-button" id="remove-assignment">${copy.removeAssignment}</button>` : ""}
           </div>
-        </form>
+        </form>`}
       </div>`;
 
+    if (ended) return;
+
+    shiftEndTimer = window.setTimeout(() => {
+      const focusWasInDetails = details.contains(document.activeElement);
+      renderDetails(shift);
+      if (focusWasInDetails) element("details-title").focus({ preventScroll: true });
+    }, Math.min(shift.endsAt - now, 2_147_483_647));
+
     const form = element<HTMLFormElement>("assignment");
-    form.addEventListener("change", () => {
-      const worker = new FormData(form).get("cleaner");
-      selectedWorker = state.workers.find(person => person.id === worker);
+    const search = element<HTMLInputElement>("assignment-search");
+    search.addEventListener("input", () => {
+      assignmentQuery = search.value;
+      filterCandidates();
+    });
+    search.addEventListener("keydown", event => {
+      if (event.key === "Enter") event.preventDefault();
+    });
+    form.addEventListener("change", event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.name !== "cleaner") return;
+      selectedWorkerIds = workerSelection(shift);
+      if (input.checked) selectedWorkerIds.add(input.value);
+      else selectedWorkerIds.delete(input.value);
       renderAssignmentState(shift);
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
-      if (selectedWorker) void saveAssignment(shift, selectedWorker);
+      void saveAssignment(shift, [...workerSelection(shift)]);
     });
     document.getElementById("remove-assignment")?.addEventListener("click", () => {
-      void saveAssignment(shift, null);
+      void saveAssignment(shift, []);
     });
+    filterCandidates();
     renderAssignmentState(shift);
+  }
+
+  function filterCandidates() {
+    const terms = normalizeSearch(assignmentQuery, locale).split(/\s+/);
+    let hasMatches = false;
+    details.querySelectorAll<HTMLElement>(".candidate").forEach(row => {
+      const name = normalizeSearch(row.querySelector(".candidate-name")?.textContent ?? "", locale);
+      row.hidden = !terms.every(term => name.includes(term));
+      if (!row.hidden) hasMatches = true;
+    });
+    element("assignment-empty").hidden = hasMatches;
   }
 
   function renderAssignmentState(shift: Kotova.Shift) {
     const copy = text();
-    const cleaner = selectedWorker;
-    const currentWorker = shift.worker;
-    const conflict = cleaner && state.timetable.findConflict(shift, cleaner);
+    const selection = workerSelection(shift);
+    const overlaps = state.workers.flatMap(person => {
+      if (!selection.has(person.id)) return [];
+      const conflict = state.timetable.findConflict(shift, person);
+      return conflict ? [copy.conflict(person.name, conflict.site.name, formatTime(conflict))] : [];
+    });
+    const changed = selection.size !== shift.worker.length || shift.worker.some(person => !selection.has(person.id));
     const warning = element("conflict");
-    element<HTMLButtonElement>("confirm-assignment").disabled = !cleaner || !!conflict || currentWorker?.id === cleaner.id;
-
-    if (!cleaner || !conflict) {
-      warning.hidden = true;
-      return;
-    }
-    const hasAlternative = state.workers.some(person => person.id !== currentWorker?.id && !state.timetable.findConflict(shift, person));
-    warning.hidden = false;
-    setText("conflict-detail", `${copy.conflict(cleaner.name, conflict.site.name, formatTime(conflict))} ${hasAlternative ? copy.chooseAnother : copy.noAlternatives}`);
+    element<HTMLButtonElement>("confirm-assignment").disabled = !changed || overlaps.length > 0;
+    setText("crew-selection", copy.selectedCount(selection.size));
+    warning.hidden = overlaps.length === 0;
+    if (overlaps.length) setText("conflict-detail", `${overlaps.join(" ")} ${copy.adjustCrew}`);
   }
 
-  async function saveAssignment(shift: Kotova.Shift, worker: Kotova.Worker | null) {
+  async function saveAssignment(shift: Kotova.Shift, workerIds: readonly string[]) {
     try {
       await updateSchedule(() => {
         reloadState();
-        const currentWorker = worker ? state.workers.find(person => person.id === worker.id) : null;
-        const result = currentWorker === undefined ? undefined : state.timetable.assignCleaner(shift.id, currentWorker);
+        const crew = workerIds.map(id => state.workers.find(person => person.id === id)).filter(person => person !== undefined);
+        const result = crew.length === workerIds.length ? state.timetable.assignCleaners(shift.id, crew) : undefined;
         const focusWasInDetails = details.contains(document.activeElement);
         if (!result?.ok) {
           render();
           if (focusWasInDetails) document.getElementById("details-title")?.focus({ preventScroll: true });
-          if (result?.conflict && worker) {
-            notify(text().conflict(worker.name, result.conflict.site.name, formatTime(result.conflict)));
-          } else notify(text().updateFailed);
+          if (result?.conflict && result.worker) {
+            notify(text().conflict(result.worker.name, result.conflict.site.name, formatTime(result.conflict)));
+          } else {
+            notify(result?.reason === "past" ? text().shiftLocked : text().updateFailed);
+          }
           return;
         }
 
         persistState();
-        selectedWorker = undefined;
+        clearAssignmentDraft();
         render();
         if (focusWasInDetails) element("details-title").focus({ preventScroll: true });
         const site = shift.site.name;
         const copy = text();
-        const message = worker ? copy.saved(worker.name, site) : copy.reopened(site);
+        const message = crew.length ? copy.saved(crewNames(crew), site, crew.length) : copy.reopened(site);
         notifySaved(message);
       });
     } catch {
@@ -334,7 +399,9 @@
   }
 
   function render() {
-    if (selectedWorker && !state.workers.some(person => person.id === selectedWorker?.id)) selectedWorker = undefined;
+    if (selectedWorkerIds) {
+      selectedWorkerIds = new Set([...selectedWorkerIds].filter(id => state.workers.some(person => person.id === id)));
+    }
     renderWeek();
     renderBoard();
   }
@@ -359,7 +426,7 @@
   list.addEventListener("click", event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-shift]");
     if (!button?.dataset.shift) return;
-    if (selectedShiftId !== button.dataset.shift) selectedWorker = undefined;
+    if (selectedShiftId !== button.dataset.shift) clearAssignmentDraft();
     selectedShiftId = button.dataset.shift;
     renderBoard();
     if (window.matchMedia("(max-width: 1010px)").matches) {
@@ -407,14 +474,18 @@
     return `<label>${label}<input type="text" name="${name}" maxlength="${limit}" required></label>`;
   }
 
-  function createSelectField(label: string, name: string, placeholder: string, items: ReadonlyArray<{ id: string; name: string }>, required = false) {
-    return `<div class="create-select"><label for="create-${name}">${label}</label><span class="select-field">
-      <select id="create-${name}" name="${name}" ${required ? "required" : ""}>
-        <option value="">${placeholder}</option>
-        ${items.map(item => `<option value="${html(item.id)}">${html(item.name)}</option>`).join("")}
-      </select>
-      <i class="icon chevron down" aria-hidden="true"></i>
-    </span></div>`;
+  function createSearchField(label: string, name: string, required = false) {
+    return `<div class="search-picker" id="picker-${name}">
+      <label id="label-${name}" for="create-${name}">${label}</label>
+      <div class="search-picker-control">
+        <input type="text" id="create-${name}" role="combobox" autocomplete="off" aria-autocomplete="list"
+          aria-expanded="false" aria-controls="options-${name}" ${required ? "required" : ""}>
+        <i class="icon chevron down" aria-hidden="true"></i>
+      </div>
+      <input type="hidden" name="${name}">
+      <ul class="search-options" id="options-${name}" role="listbox" aria-labelledby="label-${name}" hidden></ul>
+      <p class="search-empty" role="status" hidden>${text().noMatches}</p>
+    </div>`;
   }
 
   function showCreate(kind: EntryKind) {
@@ -436,13 +507,18 @@
     } else {
       setText("create-title", copy.newShift);
       setText("save-create", copy.saveShift);
-      fields.innerHTML = `<label>${copy.date}<input type="date" name="date" value="${day}" required></label>
+      const today = currentSiteDate();
+      fields.innerHTML = `<label>${copy.date}<input type="date" name="date" value="${day < today ? today : day}" min="${today}" required></label>
         <div class="create-time">
           <label>${copy.startTime}<input type="time" name="start" required></label>
           <label>${copy.endTime}<input type="time" name="end" required></label>
         </div>
-        ${createSelectField(copy.site, "site", copy.selectSite, state.sites, true)}
-        ${createSelectField(copy.cleaner, "worker", copy.unassigned, state.workers)}`;
+        ${createSearchField(copy.site, "site", true)}
+        ${createSearchField(copy.cleaner, "worker")}`;
+      const labels = { locale, chooseMatch: copy.chooseMatch };
+      attachSearchPicker(element("picker-site"), state.sites, { ...labels, placeholder: copy.searchSites });
+      attachSearchPicker(element("picker-worker"), [{ id: "", name: copy.unassigned }, ...state.workers],
+        { ...labels, placeholder: copy.searchCleaners });
     }
     createDialog.showModal();
   }
@@ -471,7 +547,7 @@
 
     let shift: Kotova.Shift;
     try {
-      shift = new Shift(crypto.randomUUID(), field("date"), field("start"), field("end"), site, worker);
+      shift = new Shift(crypto.randomUUID(), field("date"), field("start"), field("end"), site, worker ? [worker] : []);
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       createError(copy.invalidTime);
@@ -481,16 +557,17 @@
     const result = state.timetable.addShift(shift);
     if (!result.ok) {
       const conflict = result.conflict;
-      createError(worker && conflict
-        ? `${copy.conflict(worker.name, conflict.site.name, formatTime(conflict))} ${copy.adjustShift}`
-        : copy.updateFailed);
+      if (result.reason === "past") createError(copy.pastStart);
+      else if (result.reason === "invalidTime") createError(copy.invalidTime);
+      else if (worker && conflict) createError(`${copy.conflict(worker.name, conflict.site.name, formatTime(conflict))} ${copy.adjustShift}`);
+      else createError(copy.updateFailed);
       return;
     }
     day = shift.date;
     week = shiftDay(day, -((parseDate(day).getUTCDay() + 6) % 7));
     view = "all";
     selectedShiftId = shift.id;
-    selectedWorker = undefined;
+    clearAssignmentDraft();
     finishCreate(copy.shiftCreated);
   }
 
@@ -571,7 +648,7 @@
         week = firstDay;
         view = "all";
         selectedShiftId = demoShiftId;
-        selectedWorker = undefined;
+        clearAssignmentDraft();
         render();
         element("page-title").focus();
         notifySaved(text().resetDone);

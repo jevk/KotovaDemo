@@ -32,7 +32,7 @@ const finnish = {
     site: "Kohde",
     cleaner: "Siivooja",
     status: "Tila",
-    localTime: "Ajat ovat kohteiden paikallista aikaa",
+    localTime: "Ajat ovat Helsingin aikaa",
     shiftDetails: "Vuoron tiedot",
     resetTitle: "Palautetaanko demo?",
     resetDescription: "Tekemäsi muutokset poistetaan ja kuvitteellinen vuorolista palautetaan.",
@@ -52,12 +52,17 @@ const finnish = {
     workType: "Siivoustyyppi",
     startTime: "Alkaa",
     endTime: "Päättyy",
-    selectSite: "Valitse kohde",
+    searchSites: "Etsi kohteita",
+    searchCleaners: "Etsi siivoojaa",
+    noMatches: "Ei hakutuloksia",
+    chooseMatch: "Valitse vaihtoehto hakutuloksista.",
     saveWorker: "Lisää siivooja",
     saveSite: "Lisää kohde",
     saveShift: "Luo vuoro",
     completeFields: "Täytä kaikki kentät.",
     invalidTime: "Valitse kelvollinen päivä ja päättymisaika, joka on alkamisajan jälkeen.",
+    pastStart: "Valitse vuorolle tuleva alkamisaika.",
+    shiftLocked: "Vuoro on päättynyt. Siivoojien valinnat on lukittu.",
     invalidSelection: "Valitse kohde ja siivooja uudelleen tai jätä vuoro avoimeksi.",
     adjustShift: "Vaihda siivoojaa tai aikaa, tai jätä vuoro avoimeksi.",
     workerCreated: "Siivooja lisättiin.",
@@ -71,23 +76,23 @@ const finnish = {
     date: "Päivä",
     address: "Osoite",
     tasks: "Työtehtävät",
-    assignCleaner: "Osoita siivooja",
-    reassignCleaner: "Vaihda siivoojaa",
-    chooseCleaner: "Valitse siivooja vuoroon.",
+    assignCleaner: "Osoita siivoojat",
+    reassignCleaner: "Muokkaa siivoojia",
+    chooseCleaner: "Valitse yksi tai useampi siivooja vuoroon.",
     current: "Nykyinen",
     available: "Vapaa",
     busy: "Varattu",
     confirmAssignment: "Vahvista valinta",
     removeAssignment: "Avaa vuoro uudelleen",
     conflictTitle: "Päällekkäinen vuoro",
-    chooseAnother: "Valitse vapaa siivooja.",
-    noAlternatives: "Vapaita siivoojia ei ole.",
+    adjustCrew: "Poista varatut siivoojat valinnasta.",
     updateFailed: "Vuoroa ei voitu päivittää.",
     memoryOnly: "Selain ei salli tallennusta. Muutos säilyy, kunnes lataat sivun uudelleen.",
     count: (count) => `${count} vuoroa`,
     dayStatus: (count, open) => `${count} vuoroa, joista ${open} avoinna`,
     conflict: (name, site, time) => `Siivoojalla ${name} on jo vuoro kohteessa ${site} klo ${time}.`,
-    saved: (name, site) => `Siivooja ${name} osoitettiin kohteeseen ${site}.`,
+    selectedCount: (count) => `${count} valittu`,
+    saved: (names, site, count) => `${count === 1 ? "Siivooja" : "Siivoojat"} ${names} osoitettiin kohteeseen ${site}.`,
     reopened: (site) => `Kohteen ${site} vuoro on taas avoin.`,
 };
 const english = {
@@ -123,7 +128,7 @@ const english = {
     site: "Site",
     cleaner: "Cleaner",
     status: "Status",
-    localTime: "All times shown in local site time",
+    localTime: "All times shown in Helsinki time",
     shiftDetails: "Shift details",
     resetTitle: "Reset the demo?",
     resetDescription: "This removes your changes and restores the fictional demo records.",
@@ -143,12 +148,17 @@ const english = {
     workType: "Cleaning type",
     startTime: "Starts",
     endTime: "Ends",
-    selectSite: "Select a site",
+    searchSites: "Search sites",
+    searchCleaners: "Search cleaners",
+    noMatches: "No matches",
+    chooseMatch: "Select an option from the search results.",
     saveWorker: "Add cleaner",
     saveSite: "Add site",
     saveShift: "Create shift",
     completeFields: "Fill in all fields.",
     invalidTime: "Choose a valid date and an end time after the start time.",
+    pastStart: "Choose a start time from now onward.",
+    shiftLocked: "This shift has ended. Its assignment is locked.",
     invalidSelection: "Select the site and cleaner again, or leave the shift open.",
     adjustShift: "Choose a different cleaner or time, or leave the shift open.",
     workerCreated: "Cleaner added.",
@@ -162,23 +172,23 @@ const english = {
     date: "Date",
     address: "Address",
     tasks: "Tasks",
-    assignCleaner: "Assign a cleaner",
-    reassignCleaner: "Change cleaner",
-    chooseCleaner: "Choose a cleaner for this shift.",
+    assignCleaner: "Assign cleaners",
+    reassignCleaner: "Change cleaners",
+    chooseCleaner: "Choose one or more cleaners for this shift.",
     current: "Current",
     available: "Available",
     busy: "Booked",
     confirmAssignment: "Confirm assignment",
     removeAssignment: "Reopen shift",
     conflictTitle: "Overlapping shift",
-    chooseAnother: "Choose an available cleaner.",
-    noAlternatives: "No other cleaners are available.",
+    adjustCrew: "Deselect the booked cleaners to continue.",
     updateFailed: "The shift could not be updated.",
     memoryOnly: "Browser storage is unavailable. The change lasts until you reload.",
     count: count => `${count} ${count === 1 ? "shift" : "shifts"}`,
     dayStatus: (count, open) => `${count} ${count === 1 ? "shift" : "shifts"}, ${open} open`,
     conflict: (name, site, time) => `${name} is already assigned to ${site}, ${time}.`,
-    saved: (name, site) => `${name} was assigned to ${site}.`,
+    selectedCount: count => `${count} selected`,
+    saved: (names, site, count) => `${names} ${count === 1 ? "was" : "were"} assigned to ${site}.`,
     reopened: site => `The shift at ${site} is open again.`,
 };
 const swedish = {
@@ -214,7 +224,7 @@ const swedish = {
     site: "Objekt",
     cleaner: "Städare",
     status: "Status",
-    localTime: "Alla tider visas i lokal tid för objektet",
+    localTime: "Alla tider visas i Helsingforstid",
     shiftDetails: "Passinformation",
     resetTitle: "Återställa demon?",
     resetDescription: "Dina ändringar rensas och det fiktiva schemat återställs.",
@@ -234,12 +244,17 @@ const swedish = {
     workType: "Typ av städning",
     startTime: "Börjar",
     endTime: "Slutar",
-    selectSite: "Välj objekt",
+    searchSites: "Sök objekt",
+    searchCleaners: "Sök städare",
+    noMatches: "Inga träffar",
+    chooseMatch: "Välj ett alternativ i sökresultaten.",
     saveWorker: "Lägg till städare",
     saveSite: "Lägg till objekt",
     saveShift: "Skapa pass",
     completeFields: "Fyll i alla fält.",
     invalidTime: "Välj ett giltigt datum och en sluttid efter starttiden.",
+    pastStart: "Välj en starttid från och med nu.",
+    shiftLocked: "Passet har avslutats. Tilldelningen är låst.",
     invalidSelection: "Välj objekt och städare igen eller lämna passet ledigt.",
     adjustShift: "Välj en annan städare eller tid, eller lämna passet ledigt.",
     workerCreated: "Städaren lades till.",
@@ -253,28 +268,64 @@ const swedish = {
     date: "Datum",
     address: "Adress",
     tasks: "Arbetsuppgifter",
-    assignCleaner: "Tilldela en städare",
-    reassignCleaner: "Byt städare",
-    chooseCleaner: "Välj en städare för passet.",
+    assignCleaner: "Tilldela städare",
+    reassignCleaner: "Ändra städare",
+    chooseCleaner: "Välj en eller flera städare för passet.",
     current: "Tilldelad",
     available: "Tillgänglig",
     busy: "Bokad",
     confirmAssignment: "Bekräfta tilldelning",
     removeAssignment: "Öppna passet igen",
     conflictTitle: "Överlappande pass",
-    chooseAnother: "Välj en tillgänglig städare.",
-    noAlternatives: "Inga andra städare är tillgängliga.",
+    adjustCrew: "Avmarkera de bokade städarna för att fortsätta.",
     updateFailed: "Passet kunde inte uppdateras.",
     memoryOnly: "Webbläsaren kan inte spara. Ändringen gäller tills du laddar om sidan.",
     count: count => `${count} pass`,
     dayStatus: (count, open) => `${count} pass, varav ${open} lediga`,
     conflict: (name, site, time) => `${name} har redan ett pass på ${site} kl. ${time}.`,
-    saved: (name, site) => `${name} tilldelades passet på ${site}.`,
+    selectedCount: count => `${count} valda`,
+    saved: (names, site) => `${names} tilldelades passet på ${site}.`,
     reopened: site => `Passet på ${site} är ledigt igen.`,
 };
 const kotovaLocales = { fi: finnish, en: english, sv: swedish };
 var Kotova;
 (function (Kotova) {
+    const minuteMs = 60_000;
+    const dayMs = 24 * 60 * minuteMs;
+    const siteClock = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+    function siteMinute(instant) {
+        const parts = Object.fromEntries(siteClock.formatToParts(instant).map(part => [part.type, part.value]));
+        return `${parts.year.padStart(4, "0")}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+    }
+    function currentSiteDate() {
+        return siteMinute(Date.now()).slice(0, 10);
+    }
+    Kotova.currentSiteDate = currentSiteDate;
+    function siteInstant(date, time) {
+        const local = `${date}T${time}`;
+        const wall = Date.parse(`${local}:00Z`);
+        const offsetAt = (instant) => Date.parse(`${siteMinute(instant)}:00Z`) - instant;
+        const first = wall - offsetAt(wall - dayMs);
+        if (siteMinute(first) === local)
+            return first;
+        const second = wall - offsetAt(wall + dayMs);
+        if (siteMinute(second) === local)
+            return second;
+        // At a spring clock change, use the first valid minute after the gap.
+        let before = Math.min(first, second);
+        let after = Math.max(first, second);
+        while (after - before > minuteMs) {
+            const middle = Math.floor((before + after) / (2 * minuteMs)) * minuteMs;
+            if (siteMinute(middle) < local)
+                before = middle;
+            else
+                after = middle;
+        }
+        return after;
+    }
     class Worker {
         id;
         name;
@@ -307,14 +358,15 @@ var Kotova;
         start;
         end;
         site;
+        startsAt;
+        endsAt;
         worker;
-        constructor(id, date, start, end, site, worker = null) {
+        constructor(id, date, start, end, site, worker = []) {
             this.id = id;
             this.date = date;
             this.start = start;
             this.end = end;
             this.site = site;
-            this.worker = worker;
             const parsedDate = new Date(`${date}T00:00:00Z`);
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedDate.getTime()) ||
                 parsedDate.toISOString().slice(0, 10) !== date ||
@@ -322,17 +374,27 @@ var Kotova;
                 start >= end) {
                 throw new RangeError("A shift requires an ISO date and an increasing same-day time range.");
             }
+            this.startsAt = siteInstant(date, start);
+            this.endsAt = siteInstant(date, end);
+            this.worker = [...new Map(worker.map(person => [person.id, person])).values()];
         }
+        hasEnded(now = Date.now()) { return this.endsAt <= now; }
         overlaps(other) {
             return this.date === other.date && this.start < other.end && other.start < this.end;
         }
-        withWorker(worker) {
+        withWorkers(worker) {
             return new Shift(this.id, this.date, this.start, this.end, this.site, worker);
         }
     }
     Kotova.Shift = Shift;
     class Timetable {
         entries = new Map();
+        constructor(history = []) {
+            for (const shift of history) {
+                if (!this.insertShift(shift).ok)
+                    throw new RangeError(`Invalid stored shift ${shift.id}`);
+            }
+        }
         get shifts() { return [...this.entries.values()]; }
         findShift(id) { return this.entries.get(id); }
         shiftsOn(date) {
@@ -341,23 +403,34 @@ var Kotova;
         }
         findConflict(shift, worker) {
             return this.shifts.find(other => other.id !== shift.id &&
-                other.worker?.id === worker.id && shift.overlaps(other));
+                other.worker.some(person => person.id === worker.id) && shift.overlaps(other));
         }
-        addShift(shift) {
+        addShift(shift, now = Date.now()) {
+            if (shift.startsAt < now)
+                return { ok: false, reason: "past" };
+            if (shift.startsAt >= shift.endsAt)
+                return { ok: false, reason: "invalidTime" };
+            return this.insertShift(shift);
+        }
+        assignCleaners(shiftId, workers, now = Date.now()) {
+            const shift = this.findShift(shiftId);
+            if (!shift)
+                return { ok: false };
+            if (shift.hasEnded(now))
+                return { ok: false, reason: "past" };
+            return this.saveShift(shift.withWorkers(workers));
+        }
+        insertShift(shift) {
             if (this.entries.has(shift.id))
                 return { ok: false };
             return this.saveShift(shift);
         }
-        assignCleaner(shiftId, worker) {
-            const shift = this.findShift(shiftId);
-            if (!shift)
-                return { ok: false };
-            return this.saveShift(shift.withWorker(worker));
-        }
         saveShift(shift) {
-            const conflict = shift.worker && this.findConflict(shift, shift.worker);
-            if (conflict)
-                return { ok: false, conflict };
+            for (const worker of shift.worker) {
+                const conflict = this.findConflict(shift, worker);
+                if (conflict)
+                    return { ok: false, conflict, worker };
+            }
             this.entries.set(shift.id, shift);
             return { ok: true };
         }
@@ -393,39 +466,41 @@ var Kotova;
     });
     const demoSites = [office, clinic, apartments, studio];
     const demoShifts = [
-        new Kotova.Shift("mon-alder", Kotova.demoFirstDay, "07:00", "09:00", office, liisa),
+        new Kotova.Shift("mon-alder", Kotova.demoFirstDay, "07:00", "09:00", office, [liisa]),
         new Kotova.Shift("mon-riverside", Kotova.demoFirstDay, "09:00", "11:30", clinic),
-        new Kotova.Shift("mon-maple", Kotova.demoFirstDay, "10:00", "12:00", apartments, matti),
-        new Kotova.Shift("mon-northline", Kotova.demoFirstDay, "13:00", "15:00", studio, teppo),
-        new Kotova.Shift("tue-alder", "2026-12-08", "07:00", "09:00", office, liisa),
-        new Kotova.Shift("tue-maple", "2026-12-08", "10:00", "12:00", apartments, matti),
-        new Kotova.Shift("wed-riverside", "2026-12-09", "09:00", "11:30", clinic, teppo),
+        new Kotova.Shift("mon-maple", Kotova.demoFirstDay, "10:00", "12:00", apartments, [matti]),
+        new Kotova.Shift("mon-northline", Kotova.demoFirstDay, "13:00", "15:00", studio, [teppo]),
+        new Kotova.Shift("tue-alder", "2026-12-08", "07:00", "09:00", office, [liisa]),
+        new Kotova.Shift("tue-maple", "2026-12-08", "10:00", "12:00", apartments, [matti]),
+        new Kotova.Shift("wed-riverside", "2026-12-09", "09:00", "11:30", clinic, [teppo]),
         new Kotova.Shift("wed-northline", "2026-12-09", "13:00", "15:00", studio),
-        new Kotova.Shift("thu-maple", "2026-12-10", "10:00", "12:00", apartments, matti),
-        new Kotova.Shift("fri-alder", "2026-12-11", "07:00", "09:00", office, liisa),
-        new Kotova.Shift("fri-riverside", "2026-12-11", "09:00", "11:30", clinic, teppo),
-        new Kotova.Shift("next-alder", "2026-12-14", "07:00", "09:00", office, liisa),
+        new Kotova.Shift("thu-maple", "2026-12-10", "10:00", "12:00", apartments, [matti]),
+        new Kotova.Shift("fri-alder", "2026-12-11", "07:00", "09:00", office, [liisa]),
+        new Kotova.Shift("fri-riverside", "2026-12-11", "09:00", "11:30", clinic, [teppo]),
+        new Kotova.Shift("next-alder", "2026-12-14", "07:00", "09:00", office, [liisa]),
     ];
     function createDemoState(overrides) {
         const saved = overrides && typeof overrides === "object" ? overrides : undefined;
-        const timetable = new Kotova.Timetable();
-        for (const shift of demoShifts) {
-            const workerId = saved?.[shift.id];
-            const worker = workerId === null ? null : demoWorkers.find(person => person.id === workerId) ?? shift.worker;
-            if (!timetable.addShift(shift.withWorker(worker)).ok) {
-                if (saved)
-                    return createDemoState();
-                throw new Error(`Invalid demo shift ${shift.id}`);
-            }
+        try {
+            const shifts = saved ? demoShifts.map(shift => {
+                const workerId = saved[shift.id];
+                const worker = demoWorkers.find(person => person.id === workerId);
+                return shift.withWorkers(workerId === null ? [] : worker ? [worker] : shift.worker);
+            }) : demoShifts;
+            return { workers: [...demoWorkers], sites: [...demoSites], timetable: new Kotova.Timetable(shifts) };
         }
-        return { workers: [...demoWorkers], sites: [...demoSites], timetable };
+        catch (error) {
+            if (saved)
+                return createDemoState();
+            throw error;
+        }
     }
     function takeSnapshot(state) {
         return {
             workers: state.workers,
             sites: state.sites,
             shifts: state.timetable.shifts.map(({ id, date, start, end, site, worker }) => ({
-                id, date, start, end, siteId: site.id, workerId: worker?.id ?? null,
+                id, date, start, end, siteId: site.id, workerIds: worker.map(person => person.id),
             })),
         };
     }
@@ -446,16 +521,18 @@ var Kotova;
                 new Set(workers.map(worker => worker.id)).size !== workers.length ||
                 new Set(sites.map(site => site.id)).size !== sites.length)
                 return createDemoState();
-            const timetable = new Kotova.Timetable();
-            for (const { id, date, start, end, siteId, workerId } of saved.shifts) {
+            const shifts = [];
+            for (const { id, date, start, end, siteId, workerId, workerIds } of saved.shifts) {
                 const site = sites.find(item => item.id === siteId);
-                const worker = workers.find(item => item.id === workerId);
-                if (typeof id !== "string" || !site || (workerId !== null && !worker))
+                const ids = workerIds ?? (workerId === null ? [] : [workerId]);
+                if (typeof id !== "string" || !site || !Array.isArray(ids))
                     return createDemoState();
-                if (!timetable.addShift(new Kotova.Shift(id, date, start, end, site, worker)).ok)
+                const assigned = ids.map(personId => workers.find(item => item.id === personId)).filter(person => person !== undefined);
+                if (assigned.length !== ids.length)
                     return createDemoState();
+                shifts.push(new Kotova.Shift(id, date, start, end, site, assigned));
             }
-            return { workers, sites, timetable };
+            return { workers, sites, timetable: new Kotova.Timetable(shifts) };
         }
         catch {
             return createDemoState();
@@ -463,8 +540,146 @@ var Kotova;
     }
     Kotova.restoreDemoState = restoreDemoState;
 })(Kotova || (Kotova = {}));
+var Kotova;
+(function (Kotova) {
+    function normalizeSearch(text, locale) {
+        return text.trim().toLocaleLowerCase(locale).normalize("NFD").replace(/\p{M}/gu, "");
+    }
+    Kotova.normalizeSearch = normalizeSearch;
+    function attachSearchPicker(field, choices, labels) {
+        const input = field.querySelector('[role="combobox"]');
+        const value = field.querySelector('input[type="hidden"]');
+        const list = field.querySelector('[role="listbox"]');
+        const empty = field.querySelector('[role="status"]');
+        const normalize = (text) => normalizeSearch(text, labels.locale);
+        const searchable = choices.map(choice => ({ choice, text: normalize(`${choice.name} ${choice.location ?? ""}`) }));
+        let selected = choices.find(choice => choice.id === value.value);
+        let matches = [];
+        let active = -1;
+        function close() {
+            list.hidden = true;
+            empty.hidden = true;
+            input.setAttribute("aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+            input.placeholder = selected?.id === "" && !input.value ? selected.name : labels.placeholder;
+        }
+        function choose(choice) {
+            selected = choice;
+            input.value = choice?.id ? choice.name : "";
+            value.value = choice?.id ?? "";
+            input.setCustomValidity("");
+            input.removeAttribute("aria-invalid");
+            close();
+        }
+        function setActive(index) {
+            active = index;
+            const activeOption = list.children[index];
+            Array.from(list.children).forEach((option, position) => {
+                option.setAttribute("aria-selected", String(index === -1
+                    ? matches[position] === selected && value.value === selected?.id
+                    : position === index));
+            });
+            if (activeOption) {
+                input.setAttribute("aria-activedescendant", activeOption.id);
+                activeOption.scrollIntoView({ block: "nearest" });
+            }
+            else {
+                input.removeAttribute("aria-activedescendant");
+            }
+        }
+        function open() {
+            const looking = selected?.id === value.value && selected.name === input.value ? "" : normalize(input.value);
+            const words = looking.split(/\s+/);
+            matches = searchable.filter(item => words.every(word => item.text.includes(word))).map(item => item.choice);
+            list.replaceChildren(...matches.map((choice, index) => {
+                const option = document.createElement("li");
+                option.id = `${list.id}-${index}`;
+                option.role = "option";
+                option.dataset.index = String(index);
+                const name = document.createElement("span");
+                name.textContent = choice.name;
+                option.append(name);
+                if (choice.location) {
+                    const description = document.createElement("small");
+                    description.textContent = choice.location;
+                    option.append(description);
+                }
+                return option;
+            }));
+            input.placeholder = labels.placeholder;
+            input.setAttribute("aria-expanded", "true");
+            list.hidden = false;
+            empty.hidden = matches.length > 0;
+            setActive(-1);
+        }
+        function openForSearch() {
+            if (!list.hidden)
+                return;
+            if (input.value === selected?.name)
+                input.select();
+            open();
+        }
+        input.addEventListener("focus", openForSearch);
+        input.addEventListener("click", openForSearch);
+        input.addEventListener("input", () => {
+            value.value = "";
+            input.setCustomValidity(input.value ? labels.chooseMatch : "");
+            input.removeAttribute("aria-invalid");
+            open();
+        });
+        input.addEventListener("invalid", () => input.setAttribute("aria-invalid", "true"));
+        input.addEventListener("blur", () => {
+            if (list.hidden)
+                return;
+            if (!input.value.trim()) {
+                choose(choices.find(choice => choice.id === ""));
+                return;
+            }
+            if (value.value) {
+                close();
+                return;
+            }
+            const query = normalize(input.value);
+            const exact = matches.filter(choice => normalize(choice.name) === query);
+            if (exact.length === 1)
+                choose(exact[0]);
+            else
+                close();
+        });
+        input.addEventListener("keydown", event => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                if (list.hidden)
+                    open();
+                if (!matches.length)
+                    return;
+                const next = event.key === "ArrowDown" ? active + 1 : (active < 0 ? matches.length - 1 : active - 1);
+                setActive(Math.min(matches.length - 1, Math.max(0, next)));
+            }
+            else if (event.key === "Enter" && !list.hidden) {
+                event.preventDefault();
+                const choice = matches[active] ?? (matches.length === 1 ? matches[0] : undefined);
+                if (choice)
+                    choose(choice);
+            }
+            else if (event.key === "Escape" && !list.hidden) {
+                event.preventDefault();
+                event.stopPropagation();
+                choose(selected);
+            }
+        });
+        list.addEventListener("mousedown", event => event.preventDefault());
+        list.addEventListener("click", event => {
+            const option = event.target.closest('[role="option"]');
+            if (option)
+                choose(matches[Number(option.dataset.index)]);
+        });
+        close();
+    }
+    Kotova.attachSearchPicker = attachSearchPicker;
+})(Kotova || (Kotova = {}));
 (() => {
-    const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift } = Kotova;
+    const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift, currentSiteDate, attachSearchPicker, normalizeSearch } = Kotova;
     const assignmentsKey = "kotova-demo-assignments-v1";
     const languageKey = "kotova-demo-language-v1";
     const themeKey = "kotova-demo-theme-v1";
@@ -489,8 +704,10 @@ var Kotova;
     let week = firstDay;
     let view = "all";
     let selectedShiftId = demoShiftId;
-    let selectedWorker;
+    let selectedWorkerIds;
+    let assignmentQuery = "";
     let noticeTimer;
+    let shiftEndTimer;
     let createKind = "shift";
     try {
         const savedLocale = localStorage.getItem(languageKey);
@@ -545,7 +762,17 @@ var Kotova;
         return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
     }
     function formatTime(shift) { return `${shift.start}–${shift.end}`; }
-    function isOpen(shift) { return shift.worker === null; }
+    function isOpen(shift) { return shift.worker.length === 0; }
+    function crewNames(crew) {
+        return new Intl.ListFormat(locale).format(crew.map(person => person.name));
+    }
+    function clearAssignmentDraft() {
+        selectedWorkerIds = undefined;
+        assignmentQuery = "";
+    }
+    function workerSelection(shift) {
+        return selectedWorkerIds ?? new Set(shift.worker.map(person => person.id));
+    }
     function status(shift) {
         return isOpen(shift)
             ? `<span class="status open">${text().open}</span>`
@@ -610,11 +837,14 @@ var Kotova;
     }
     function shiftRow(shift) {
         const copy = text();
-        const cleaner = shift.worker;
+        const [cleaner, ...additional] = shift.worker;
         return `<button class="shift-row" type="button" data-shift="${html(shift.id)}" aria-controls="shift-details" aria-pressed="${shift.id === selectedShiftId}">
       <span class="shift-time">${formatTime(shift)}</span>
       <span class="shift-site"><strong>${html(shift.site.name)}</strong><small>${html(shift.site.details[locale].type)}</small></span>
-      <span class="shift-cleaner ${cleaner ? "" : "unassigned"}">${cleaner ? avatar(cleaner) : ""}<span>${html(cleaner?.name ?? copy.unassigned)}</span></span>
+      <span class="shift-cleaner ${cleaner ? "" : "unassigned"}"${additional.length ? ` title="${html(crewNames(shift.worker))}"` : ""}>
+        ${cleaner ? avatar(cleaner) : ""}<span class="shift-cleaner-name">${html(cleaner?.name ?? copy.unassigned)}</span>
+        ${additional.length ? `<span class="crew-count" aria-hidden="true">+${additional.length}</span><span class="sr-only">, ${html(crewNames(additional))}</span>` : ""}
+      </span>
       ${status(shift)}<i class="icon chevron right" aria-hidden="true"></i>
     </button>`;
     }
@@ -633,6 +863,7 @@ var Kotova;
             button.setAttribute("aria-pressed", String(button.dataset.view === view));
         });
         if (managing) {
+            window.clearTimeout(shiftEndTimer);
             renderManagement();
             return;
         }
@@ -641,7 +872,7 @@ var Kotova;
         const visibleShifts = view === "open" ? open : dailyShifts;
         const selected = visibleShifts.find(shift => shift.id === selectedShiftId) ?? visibleShifts.find(isOpen) ?? visibleShifts[0];
         if (selectedShiftId !== selected?.id)
-            selectedWorker = undefined;
+            clearAssignmentDraft();
         selectedShiftId = selected?.id;
         setText("metric-total", dailyShifts.length);
         setText("metric-assigned", dailyShifts.length - open.length);
@@ -660,18 +891,19 @@ var Kotova;
         element("managed-sites").innerHTML = state.sites.map(site => `<li><span class="site-icon"><i class="icon building" aria-hidden="true"></i></span>
         <div><strong>${html(site.name)}</strong><p>${html(site.location)}</p></div></li>`).join("");
     }
-    function candidate(shift, cleaner) {
+    function candidate(shift, cleaner, selection) {
         const copy = text();
-        const current = shift.worker?.id === cleaner.id;
+        const current = shift.worker.some(person => person.id === cleaner.id);
         const conflict = state.timetable.findConflict(shift, cleaner);
         const candidateState = current ? copy.current : conflict ? copy.busy : copy.available;
         return `<label class="candidate">
-      <input type="radio" name="cleaner" value="${html(cleaner.id)}" ${cleaner.id === selectedWorker?.id ? "checked" : ""}>
+      <input type="checkbox" name="cleaner" value="${html(cleaner.id)}" ${selection.has(cleaner.id) ? "checked" : ""}>
       ${avatar(cleaner)}<span class="candidate-name">${html(cleaner.name)}</span>
       <span class="candidate-state ${current ? "current" : conflict ? "conflict" : ""}">${candidateState}</span>
     </label>`;
     }
     function renderDetails(shift) {
+        window.clearTimeout(shiftEndTimer);
         const copy = text();
         const heading = `<header class="details-heading"><h2 id="details-title" tabindex="-1">${copy.shiftDetails}</h2></header>`;
         if (!shift) {
@@ -680,7 +912,10 @@ var Kotova;
         }
         const site = shift.site;
         const siteDetails = site.details[locale];
-        const currentWorker = shift.worker;
+        const crew = shift.worker;
+        const selection = workerSelection(shift);
+        const now = Date.now();
+        const ended = shift.hasEnded(now);
         const date = dateFormat({ day: "numeric", month: "short", year: "numeric" }).format(parseDate(shift.date));
         details.innerHTML = `${heading}
       <div class="details-body">
@@ -695,78 +930,125 @@ var Kotova;
           <div><dt>${copy.address}</dt><dd>${html(site.location)}</dd></div>
           <div><dt>${copy.tasks}</dt><dd>${html(siteDetails.tasks)}</dd></div>
         </dl>
-        <form class="assignment" id="assignment">
+        ${ended ? `<div class="locked-assignment">
+          <strong>${copy.workers}</strong>
+          <span>${html(crew.length ? crewNames(crew) : copy.unassigned)}</span>
+          <p>${copy.shiftLocked}</p>
+        </div>` : `<form class="assignment" id="assignment">
           <fieldset>
-            <legend>${currentWorker ? copy.reassignCleaner : copy.assignCleaner}</legend>
+            <legend>${crew.length ? copy.reassignCleaner : copy.assignCleaner}</legend>
             <p class="assignment-help">${copy.chooseCleaner}</p>
-            ${state.workers.map(cleaner => candidate(shift, cleaner)).join("")}
+            <label class="assignment-search">
+              <span class="sr-only">${copy.searchCleaners}</span>
+              <input type="search" id="assignment-search" placeholder="${copy.searchCleaners}" value="${html(assignmentQuery)}">
+            </label>
+            <div class="assignment-candidates">${state.workers.map(cleaner => candidate(shift, cleaner, selection)).join("")}</div>
+            <p class="search-empty" id="assignment-empty" role="status" hidden>${copy.noMatches}</p>
           </fieldset>
           <div class="conflict-message" id="conflict" role="status" aria-atomic="true" hidden>
             <strong>${copy.conflictTitle}</strong><span id="conflict-detail"></span>
           </div>
           <div class="assignment-footer">
+            <p class="crew-selection" id="crew-selection" role="status"></p>
             <button type="submit" class="primary-button" id="confirm-assignment" disabled>${copy.confirmAssignment}</button>
-            ${currentWorker ? `<button type="button" class="secondary-button" id="remove-assignment">${copy.removeAssignment}</button>` : ""}
+            ${crew.length ? `<button type="button" class="secondary-button" id="remove-assignment">${copy.removeAssignment}</button>` : ""}
           </div>
-        </form>
+        </form>`}
       </div>`;
+        if (ended)
+            return;
+        shiftEndTimer = window.setTimeout(() => {
+            const focusWasInDetails = details.contains(document.activeElement);
+            renderDetails(shift);
+            if (focusWasInDetails)
+                element("details-title").focus({ preventScroll: true });
+        }, Math.min(shift.endsAt - now, 2_147_483_647));
         const form = element("assignment");
-        form.addEventListener("change", () => {
-            const worker = new FormData(form).get("cleaner");
-            selectedWorker = state.workers.find(person => person.id === worker);
+        const search = element("assignment-search");
+        search.addEventListener("input", () => {
+            assignmentQuery = search.value;
+            filterCandidates();
+        });
+        search.addEventListener("keydown", event => {
+            if (event.key === "Enter")
+                event.preventDefault();
+        });
+        form.addEventListener("change", event => {
+            const input = event.target;
+            if (!(input instanceof HTMLInputElement) || input.name !== "cleaner")
+                return;
+            selectedWorkerIds = workerSelection(shift);
+            if (input.checked)
+                selectedWorkerIds.add(input.value);
+            else
+                selectedWorkerIds.delete(input.value);
             renderAssignmentState(shift);
         });
         form.addEventListener("submit", event => {
             event.preventDefault();
-            if (selectedWorker)
-                void saveAssignment(shift, selectedWorker);
+            void saveAssignment(shift, [...workerSelection(shift)]);
         });
         document.getElementById("remove-assignment")?.addEventListener("click", () => {
-            void saveAssignment(shift, null);
+            void saveAssignment(shift, []);
         });
+        filterCandidates();
         renderAssignmentState(shift);
+    }
+    function filterCandidates() {
+        const terms = normalizeSearch(assignmentQuery, locale).split(/\s+/);
+        let hasMatches = false;
+        details.querySelectorAll(".candidate").forEach(row => {
+            const name = normalizeSearch(row.querySelector(".candidate-name")?.textContent ?? "", locale);
+            row.hidden = !terms.every(term => name.includes(term));
+            if (!row.hidden)
+                hasMatches = true;
+        });
+        element("assignment-empty").hidden = hasMatches;
     }
     function renderAssignmentState(shift) {
         const copy = text();
-        const cleaner = selectedWorker;
-        const currentWorker = shift.worker;
-        const conflict = cleaner && state.timetable.findConflict(shift, cleaner);
+        const selection = workerSelection(shift);
+        const overlaps = state.workers.flatMap(person => {
+            if (!selection.has(person.id))
+                return [];
+            const conflict = state.timetable.findConflict(shift, person);
+            return conflict ? [copy.conflict(person.name, conflict.site.name, formatTime(conflict))] : [];
+        });
+        const changed = selection.size !== shift.worker.length || shift.worker.some(person => !selection.has(person.id));
         const warning = element("conflict");
-        element("confirm-assignment").disabled = !cleaner || !!conflict || currentWorker?.id === cleaner.id;
-        if (!cleaner || !conflict) {
-            warning.hidden = true;
-            return;
-        }
-        const hasAlternative = state.workers.some(person => person.id !== currentWorker?.id && !state.timetable.findConflict(shift, person));
-        warning.hidden = false;
-        setText("conflict-detail", `${copy.conflict(cleaner.name, conflict.site.name, formatTime(conflict))} ${hasAlternative ? copy.chooseAnother : copy.noAlternatives}`);
+        element("confirm-assignment").disabled = !changed || overlaps.length > 0;
+        setText("crew-selection", copy.selectedCount(selection.size));
+        warning.hidden = overlaps.length === 0;
+        if (overlaps.length)
+            setText("conflict-detail", `${overlaps.join(" ")} ${copy.adjustCrew}`);
     }
-    async function saveAssignment(shift, worker) {
+    async function saveAssignment(shift, workerIds) {
         try {
             await updateSchedule(() => {
                 reloadState();
-                const currentWorker = worker ? state.workers.find(person => person.id === worker.id) : null;
-                const result = currentWorker === undefined ? undefined : state.timetable.assignCleaner(shift.id, currentWorker);
+                const crew = workerIds.map(id => state.workers.find(person => person.id === id)).filter(person => person !== undefined);
+                const result = crew.length === workerIds.length ? state.timetable.assignCleaners(shift.id, crew) : undefined;
                 const focusWasInDetails = details.contains(document.activeElement);
                 if (!result?.ok) {
                     render();
                     if (focusWasInDetails)
                         document.getElementById("details-title")?.focus({ preventScroll: true });
-                    if (result?.conflict && worker) {
-                        notify(text().conflict(worker.name, result.conflict.site.name, formatTime(result.conflict)));
+                    if (result?.conflict && result.worker) {
+                        notify(text().conflict(result.worker.name, result.conflict.site.name, formatTime(result.conflict)));
                     }
-                    else
-                        notify(text().updateFailed);
+                    else {
+                        notify(result?.reason === "past" ? text().shiftLocked : text().updateFailed);
+                    }
                     return;
                 }
                 persistState();
-                selectedWorker = undefined;
+                clearAssignmentDraft();
                 render();
                 if (focusWasInDetails)
                     element("details-title").focus({ preventScroll: true });
                 const site = shift.site.name;
                 const copy = text();
-                const message = worker ? copy.saved(worker.name, site) : copy.reopened(site);
+                const message = crew.length ? copy.saved(crewNames(crew), site, crew.length) : copy.reopened(site);
                 notifySaved(message);
             });
         }
@@ -775,8 +1057,9 @@ var Kotova;
         }
     }
     function render() {
-        if (selectedWorker && !state.workers.some(person => person.id === selectedWorker?.id))
-            selectedWorker = undefined;
+        if (selectedWorkerIds) {
+            selectedWorkerIds = new Set([...selectedWorkerIds].filter(id => state.workers.some(person => person.id === id)));
+        }
         renderWeek();
         renderBoard();
     }
@@ -800,7 +1083,7 @@ var Kotova;
         if (!button?.dataset.shift)
             return;
         if (selectedShiftId !== button.dataset.shift)
-            selectedWorker = undefined;
+            clearAssignmentDraft();
         selectedShiftId = button.dataset.shift;
         renderBoard();
         if (window.matchMedia("(max-width: 1010px)").matches) {
@@ -853,14 +1136,18 @@ var Kotova;
     function createTextField(label, name, limit) {
         return `<label>${label}<input type="text" name="${name}" maxlength="${limit}" required></label>`;
     }
-    function createSelectField(label, name, placeholder, items, required = false) {
-        return `<div class="create-select"><label for="create-${name}">${label}</label><span class="select-field">
-      <select id="create-${name}" name="${name}" ${required ? "required" : ""}>
-        <option value="">${placeholder}</option>
-        ${items.map(item => `<option value="${html(item.id)}">${html(item.name)}</option>`).join("")}
-      </select>
-      <i class="icon chevron down" aria-hidden="true"></i>
-    </span></div>`;
+    function createSearchField(label, name, required = false) {
+        return `<div class="search-picker" id="picker-${name}">
+      <label id="label-${name}" for="create-${name}">${label}</label>
+      <div class="search-picker-control">
+        <input type="text" id="create-${name}" role="combobox" autocomplete="off" aria-autocomplete="list"
+          aria-expanded="false" aria-controls="options-${name}" ${required ? "required" : ""}>
+        <i class="icon chevron down" aria-hidden="true"></i>
+      </div>
+      <input type="hidden" name="${name}">
+      <ul class="search-options" id="options-${name}" role="listbox" aria-labelledby="label-${name}" hidden></ul>
+      <p class="search-empty" role="status" hidden>${text().noMatches}</p>
+    </div>`;
     }
     function showCreate(kind) {
         createKind = kind;
@@ -883,13 +1170,17 @@ var Kotova;
         else {
             setText("create-title", copy.newShift);
             setText("save-create", copy.saveShift);
-            fields.innerHTML = `<label>${copy.date}<input type="date" name="date" value="${day}" required></label>
+            const today = currentSiteDate();
+            fields.innerHTML = `<label>${copy.date}<input type="date" name="date" value="${day < today ? today : day}" min="${today}" required></label>
         <div class="create-time">
           <label>${copy.startTime}<input type="time" name="start" required></label>
           <label>${copy.endTime}<input type="time" name="end" required></label>
         </div>
-        ${createSelectField(copy.site, "site", copy.selectSite, state.sites, true)}
-        ${createSelectField(copy.cleaner, "worker", copy.unassigned, state.workers)}`;
+        ${createSearchField(copy.site, "site", true)}
+        ${createSearchField(copy.cleaner, "worker")}`;
+            const labels = { locale, chooseMatch: copy.chooseMatch };
+            attachSearchPicker(element("picker-site"), state.sites, { ...labels, placeholder: copy.searchSites });
+            attachSearchPicker(element("picker-worker"), [{ id: "", name: copy.unassigned }, ...state.workers], { ...labels, placeholder: copy.searchCleaners });
         }
         createDialog.showModal();
     }
@@ -914,7 +1205,7 @@ var Kotova;
         }
         let shift;
         try {
-            shift = new Shift(crypto.randomUUID(), field("date"), field("start"), field("end"), site, worker);
+            shift = new Shift(crypto.randomUUID(), field("date"), field("start"), field("end"), site, worker ? [worker] : []);
         }
         catch (error) {
             if (!(error instanceof RangeError))
@@ -925,16 +1216,21 @@ var Kotova;
         const result = state.timetable.addShift(shift);
         if (!result.ok) {
             const conflict = result.conflict;
-            createError(worker && conflict
-                ? `${copy.conflict(worker.name, conflict.site.name, formatTime(conflict))} ${copy.adjustShift}`
-                : copy.updateFailed);
+            if (result.reason === "past")
+                createError(copy.pastStart);
+            else if (result.reason === "invalidTime")
+                createError(copy.invalidTime);
+            else if (worker && conflict)
+                createError(`${copy.conflict(worker.name, conflict.site.name, formatTime(conflict))} ${copy.adjustShift}`);
+            else
+                createError(copy.updateFailed);
             return;
         }
         day = shift.date;
         week = shiftDay(day, -((parseDate(day).getUTCDay() + 6) % 7));
         view = "all";
         selectedShiftId = shift.id;
-        selectedWorker = undefined;
+        clearAssignmentDraft();
         finishCreate(copy.shiftCreated);
     }
     async function saveNewEntry() {
@@ -1012,7 +1308,7 @@ var Kotova;
                 week = firstDay;
                 view = "all";
                 selectedShiftId = demoShiftId;
-                selectedWorker = undefined;
+                clearAssignmentDraft();
                 render();
                 element("page-title").focus();
                 notifySaved(text().resetDone);

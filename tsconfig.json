@@ -7,5 +7,5 @@
     "module": "none",
     "outFile": "dist/app.js"
   },
-  "files": ["src/locales.ts", "src/planner.ts", "src/demo.ts", "src/app.ts"]
+  "files": ["src/locales.ts", "src/planner.ts", "src/demo.ts", "src/search.ts", "src/app.ts"]
 }

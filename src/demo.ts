@@ -28,18 +28,18 @@ namespace Kotova {
   const demoSites: readonly Site[] = [office, clinic, apartments, studio];
 
   const demoShifts = [
-    new Shift("mon-alder", demoFirstDay, "07:00", "09:00", office, liisa),
+    new Shift("mon-alder", demoFirstDay, "07:00", "09:00", office, [liisa]),
     new Shift("mon-riverside", demoFirstDay, "09:00", "11:30", clinic),
-    new Shift("mon-maple", demoFirstDay, "10:00", "12:00", apartments, matti),
-    new Shift("mon-northline", demoFirstDay, "13:00", "15:00", studio, teppo),
-    new Shift("tue-alder", "2026-12-08", "07:00", "09:00", office, liisa),
-    new Shift("tue-maple", "2026-12-08", "10:00", "12:00", apartments, matti),
-    new Shift("wed-riverside", "2026-12-09", "09:00", "11:30", clinic, teppo),
+    new Shift("mon-maple", demoFirstDay, "10:00", "12:00", apartments, [matti]),
+    new Shift("mon-northline", demoFirstDay, "13:00", "15:00", studio, [teppo]),
+    new Shift("tue-alder", "2026-12-08", "07:00", "09:00", office, [liisa]),
+    new Shift("tue-maple", "2026-12-08", "10:00", "12:00", apartments, [matti]),
+    new Shift("wed-riverside", "2026-12-09", "09:00", "11:30", clinic, [teppo]),
     new Shift("wed-northline", "2026-12-09", "13:00", "15:00", studio),
-    new Shift("thu-maple", "2026-12-10", "10:00", "12:00", apartments, matti),
-    new Shift("fri-alder", "2026-12-11", "07:00", "09:00", office, liisa),
-    new Shift("fri-riverside", "2026-12-11", "09:00", "11:30", clinic, teppo),
-    new Shift("next-alder", "2026-12-14", "07:00", "09:00", office, liisa),
+    new Shift("thu-maple", "2026-12-10", "10:00", "12:00", apartments, [matti]),
+    new Shift("fri-alder", "2026-12-11", "07:00", "09:00", office, [liisa]),
+    new Shift("fri-riverside", "2026-12-11", "09:00", "11:30", clinic, [teppo]),
+    new Shift("next-alder", "2026-12-14", "07:00", "09:00", office, [liisa]),
   ];
 
   export interface DemoState {
@@ -50,16 +50,17 @@ namespace Kotova {
 
   function createDemoState(overrides?: unknown): DemoState {
     const saved = overrides && typeof overrides === "object" ? overrides as Record<string, unknown> : undefined;
-    const timetable = new Timetable();
-    for (const shift of demoShifts) {
-      const workerId = saved?.[shift.id];
-      const worker = workerId === null ? null : demoWorkers.find(person => person.id === workerId) ?? shift.worker;
-      if (!timetable.addShift(shift.withWorker(worker)).ok) {
-        if (saved) return createDemoState();
-        throw new Error(`Invalid demo shift ${shift.id}`);
-      }
+    try {
+      const shifts = saved ? demoShifts.map(shift => {
+        const workerId = saved[shift.id];
+        const worker = demoWorkers.find(person => person.id === workerId);
+        return shift.withWorkers(workerId === null ? [] : worker ? [worker] : shift.worker);
+      }) : demoShifts;
+      return { workers: [...demoWorkers], sites: [...demoSites], timetable: new Timetable(shifts) };
+    } catch (error) {
+      if (saved) return createDemoState();
+      throw error;
     }
-    return { workers: [...demoWorkers], sites: [...demoSites], timetable };
   }
 
   export function takeSnapshot(state: DemoState) {
@@ -67,13 +68,17 @@ namespace Kotova {
       workers: state.workers,
       sites: state.sites,
       shifts: state.timetable.shifts.map(({ id, date, start, end, site, worker }) => ({
-        id, date, start, end, siteId: site.id, workerId: worker?.id ?? null,
+        id, date, start, end, siteId: site.id, workerIds: worker.map(person => person.id),
       })),
     };
   }
 
+  type Snapshot = ReturnType<typeof takeSnapshot>;
+  type StoredShift = Omit<Snapshot["shifts"][number], "workerIds"> & { workerIds?: string[]; workerId?: string | null };
+  type StoredSnapshot = Partial<Omit<Snapshot, "shifts">> & { shifts?: StoredShift[] };
+
   export function restoreDemoState(value?: unknown): DemoState {
-    const saved = value as Partial<ReturnType<typeof takeSnapshot>> | undefined;
+    const saved = value as StoredSnapshot | undefined;
     if (!Array.isArray(saved?.workers) || !Array.isArray(saved.sites) || !Array.isArray(saved.shifts)) {
       return createDemoState(value);
     }
@@ -90,14 +95,16 @@ namespace Kotova {
               typeof site.details[locale]?.tasks === "string")) ||
           new Set(workers.map(worker => worker.id)).size !== workers.length ||
           new Set(sites.map(site => site.id)).size !== sites.length) return createDemoState();
-      const timetable = new Timetable();
-      for (const { id, date, start, end, siteId, workerId } of saved.shifts) {
+      const shifts: Shift[] = [];
+      for (const { id, date, start, end, siteId, workerId, workerIds } of saved.shifts) {
         const site = sites.find(item => item.id === siteId);
-        const worker = workers.find(item => item.id === workerId);
-        if (typeof id !== "string" || !site || (workerId !== null && !worker)) return createDemoState();
-        if (!timetable.addShift(new Shift(id, date, start, end, site, worker)).ok) return createDemoState();
+        const ids = workerIds ?? (workerId === null ? [] : [workerId]);
+        if (typeof id !== "string" || !site || !Array.isArray(ids)) return createDemoState();
+        const assigned = ids.map(personId => workers.find(item => item.id === personId)).filter(person => person !== undefined);
+        if (assigned.length !== ids.length) return createDemoState();
+        shifts.push(new Shift(id, date, start, end, site, assigned));
       }
-      return { workers, sites, timetable };
+      return { workers, sites, timetable: new Timetable(shifts) };
     } catch {
       return createDemoState();
     }
