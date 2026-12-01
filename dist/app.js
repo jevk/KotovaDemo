@@ -953,10 +953,9 @@ var Kotova;
     function activeSites() {
         return state.sites.filter(site => !state.removedSiteIds.includes(site.id));
     }
-    function sortEntries(entries, assignedIds) {
+    function sortEntries(entries, priority) {
         return entries.sort((left, right) => {
-            const byAssignment = Number(assignedIds.has(right.id)) - Number(assignedIds.has(left.id));
-            return byAssignment || nameOrder.compare(left.name, right.name);
+            return priority(left) - priority(right) || nameOrder.compare(left.name, right.name);
         });
     }
     function renderManagement() {
@@ -964,10 +963,10 @@ var Kotova;
         const assignedWorkers = new Set(shifts.flatMap(shift => shift.worker.map(person => person.id)));
         const assignedSites = new Set(shifts.map(shift => shift.site.id));
         const chevron = '<i class="icon chevron right" aria-hidden="true"></i>';
-        element("managed-workers").innerHTML = sortEntries(activeWorkers(), assignedWorkers).map(cleaner => `<li><button type="button" class="management-entry" data-edit="worker" data-record-id="${html(cleaner.id)}">
+        element("managed-workers").innerHTML = sortEntries(activeWorkers(), cleaner => assignedWorkers.has(cleaner.id) ? 0 : 1).map(cleaner => `<li><button type="button" class="management-entry" data-edit="worker" data-record-id="${html(cleaner.id)}">
         ${avatar(cleaner)}<strong>${html(cleaner.name)}</strong>${chevron}</button></li>`).join("") ||
             `<li class="management-empty">${text().noWorkers}</li>`;
-        element("managed-sites").innerHTML = sortEntries(activeSites(), assignedSites).map(site => `<li><button type="button" class="management-entry" data-edit="site" data-record-id="${html(site.id)}">
+        element("managed-sites").innerHTML = sortEntries(activeSites(), site => assignedSites.has(site.id) ? 0 : 1).map(site => `<li><button type="button" class="management-entry" data-edit="site" data-record-id="${html(site.id)}">
         <span class="site-icon"><i class="icon building" aria-hidden="true"></i></span>
         <span><strong>${html(site.name)}</strong><small>${html(site.location)}</small></span>${chevron}</button></li>`).join("") ||
             `<li class="management-empty">${text().noSites}</li>`;
@@ -975,13 +974,14 @@ var Kotova;
     function candidate(shift, cleaner, selection) {
         const copy = text();
         const current = shift.worker.some(person => person.id === cleaner.id);
-        const conflict = state.timetable.findConflict(shift, cleaner);
+        const conflict = !current && state.timetable.findConflict(shift, cleaner);
         const candidateState = current ? copy.current : conflict ? copy.busy : copy.available;
-        return `<label class="candidate">
+        const markup = `<label class="candidate">
       <input type="checkbox" name="cleaner" value="${html(cleaner.id)}" ${selection.has(cleaner.id) ? "checked" : ""}>
       ${avatar(cleaner)}<span class="candidate-name">${html(cleaner.name)}</span>
       <span class="candidate-state ${current ? "current" : conflict ? "conflict" : ""}">${candidateState}</span>
     </label>`;
+        return { name: cleaner.name, priority: current ? 0 : conflict ? 2 : 1, markup };
     }
     function renderDetails(shift) {
         window.clearTimeout(shiftEndTimer);
@@ -994,10 +994,10 @@ var Kotova;
         const site = shift.site;
         const siteDetails = site.details[locale];
         const crew = shift.worker;
-        const assignedIds = new Set(crew.map(person => person.id));
         const selection = workerSelection(shift);
         const now = Date.now();
         const ended = shift.hasEnded(now);
+        const candidates = ended ? [] : activeWorkers(crew).map(cleaner => candidate(shift, cleaner, selection));
         const date = dateFormat({ day: "numeric", month: "short", year: "numeric" }).format(parseDate(shift.date));
         details.innerHTML = `${heading}
       <div class="details-body">
@@ -1024,7 +1024,7 @@ var Kotova;
               <span class="sr-only">${copy.searchCleaners}</span>
               <input type="search" id="assignment-search" placeholder="${copy.searchCleaners}" value="${html(assignmentQuery)}">
             </label>
-            <div class="assignment-candidates">${sortEntries(activeWorkers(crew), assignedIds).map(cleaner => candidate(shift, cleaner, selection)).join("")}</div>
+            <div class="assignment-candidates">${sortEntries(candidates, entry => entry.priority).map(entry => entry.markup).join("")}</div>
             <p class="search-empty" id="assignment-empty" role="status" hidden>${copy.noMatches}</p>
           </fieldset>
           <div class="conflict-message" id="conflict" role="status" aria-atomic="true" hidden>
