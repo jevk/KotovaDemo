@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Siivousvuorojen suunnittelun demo kuvitteellisilla tiedoilla.">
+  <meta name="color-scheme" content="light">
+  <title>Vuorosuunnittelu · Kotova</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-copy="skip">Siirry vuorosuunnitteluun</a>
+  <div class="workspace">
+    <aside class="sidebar" data-label="workspaceNavigation">
+      <a class="brand" href="index.html" data-label="home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>kotova<span class="brand-period">.</span></strong><small data-copy="cleaningOperations">Siivouspalvelut</small></span>
+      </a>
+      <div class="sidebar-content">
+        <p class="nav-label" data-copy="workspace">Työtila</p>
+        <nav class="navigation" data-label="plannerViews">
+          <button type="button" class="nav-item" data-view="all" aria-pressed="true"><i class="icon calendar" aria-hidden="true"></i><span data-copy="planner">Vuorosuunnittelu</span></button>
+          <button type="button" class="nav-item" data-view="open" aria-pressed="false"><i class="icon layers" aria-hidden="true"></i><span data-copy="openShifts">Avoimet vuorot</span><span class="nav-count" id="open-count"></span></button>
+          <button type="button" class="nav-item" data-view="management" aria-pressed="false"><i class="icon building" aria-hidden="true"></i><span data-copy="management">Hallinta</span></button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <button type="button" class="reset-button" id="reset-demo"><i class="icon reset" aria-hidden="true"></i><span data-copy="resetDemo">Palauta demo</span></button>
+        <div class="demo-profile">
+          <span class="profile-avatar" aria-hidden="true">KD</span>
+          <span><strong>Kotova Demo</strong><small data-copy="fictionalWorkspace">Kuvitteellinen työtila</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="application">
+      <header class="topbar">
+        <div class="breadcrumbs"><span data-copy="workspace">Työtila</span><i class="icon chevron right" aria-hidden="true"></i><strong id="breadcrumb">Vuorosuunnittelu</strong></div>
+        <div class="topbar-actions">
+          <label class="locale-control">
+            <span class="sr-only" data-copy="language">Kieli</span>
+            <select id="language">
+              <option value="fi" lang="fi">Suomi</option>
+              <option value="en" lang="en">English</option>
+              <option value="sv" lang="sv">Svenska</option>
+            </select>
+            <i class="icon chevron down" aria-hidden="true"></i>
+          </label>
+          <span class="demo-indicator"><i aria-hidden="true"></i><span data-copy="demoMode">Demotila</span></span>
+        </div>
+      </header>
+
+      <main id="main" class="main">
+        <section class="page-heading" aria-labelledby="page-title">
+          <div>
+            <h1 id="page-title">Vuorosuunnittelu</h1>
+            <p id="page-description">Tarkista päivän tilanne ja osoita siivoojat avoimiin vuoroihin.</p>
+          </div>
+          <div class="heading-actions" id="planner-actions">
+            <div class="week-control" role="group" data-label="weekNavigation">
+              <button type="button" id="previous-week" data-label="previousWeek"><i class="icon chevron left" aria-hidden="true"></i></button>
+              <span id="week-label"></span>
+              <button type="button" id="next-week" data-label="nextWeek"><i class="icon chevron right" aria-hidden="true"></i></button>
+            </div>
+            <button type="button" class="primary-button add-button" data-create="shift"><i class="icon plus" aria-hidden="true"></i><span data-copy="newShift">Uusi vuoro</span></button>
+          </div>
+        </section>
+
+        <div class="planner-layout" id="planner-page">
+          <div class="board">
+            <section id="week-days" class="week-days" data-label="dayOfWeek"></section>
+            <section class="metrics" data-label="dailyCoverage">
+              <article class="metric">
+                <span class="metric-icon neutral"><i class="icon calendar" aria-hidden="true"></i></span>
+                <div><p data-copy="totalShifts">Vuoroja yhteensä</p><strong id="metric-total">0</strong></div>
+              </article>
+              <article class="metric">
+                <span class="metric-icon mint"><i class="icon circle-check" aria-hidden="true"></i></span>
+                <div><p data-copy="assigned">Miehitetty</p><strong id="metric-assigned">0</strong></div>
+              </article>
+              <article class="metric">
+                <span class="metric-icon amber"><i class="icon clock" aria-hidden="true"></i></span>
+                <div><p data-copy="openShifts">Avoimet vuorot</p><strong id="metric-open">0</strong></div>
+              </article>
+            </section>
+
+            <section class="schedule card" aria-labelledby="schedule-title">
+              <header class="schedule-header">
+                <div><h2 id="schedule-title"></h2><p id="schedule-subtitle"></p></div>
+                <div class="view-switch" role="group" data-label="filterShifts">
+                  <button type="button" data-view="all" data-copy="all" aria-pressed="true">Kaikki</button>
+                  <button type="button" data-view="open" data-copy="openFilter" aria-pressed="false">Avoimet</button>
+                </div>
+              </header>
+              <div class="schedule-columns" aria-hidden="true"><span data-copy="time">Aika</span><span data-copy="site">Kohde</span><span data-copy="cleaner">Siivooja</span><span data-copy="status">Tila</span><span></span></div>
+              <div id="shift-list" class="shift-list"></div>
+              <footer class="schedule-footer"><i class="icon clock" aria-hidden="true"></i><span data-copy="localTime">Ajat ovat kohteiden paikallista aikaa</span></footer>
+            </section>
+          </div>
+
+          <aside class="details card" id="shift-details" data-label="shiftDetails"></aside>
+        </div>
+
+        <section class="management-layout" id="management-page" aria-labelledby="page-title" hidden>
+          <article class="management-card card">
+            <header><h2 data-copy="workers">Siivoojat</h2><button type="button" class="primary-button add-button" data-create="worker"><i class="icon plus" aria-hidden="true"></i><span data-copy="newWorker">Uusi siivooja</span></button></header>
+            <ul id="managed-workers"></ul>
+          </article>
+          <article class="management-card card">
+            <header><h2 data-copy="sites">Kohteet</h2><button type="button" class="primary-button add-button" data-create="site"><i class="icon plus" aria-hidden="true"></i><span data-copy="newSite">Uusi kohde</span></button></header>
+            <ul id="managed-sites"></ul>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="announcement" class="sr-only" role="status" aria-atomic="true"></div>
+  <div id="notice" class="notice" hidden></div>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <form method="dialog">
+      <h2 id="reset-title" data-copy="resetTitle">Palautetaanko demo?</h2>
+      <p id="reset-description" data-copy="resetDescription">Tekemäsi muutokset poistetaan ja kuvitteellinen vuorolista palautetaan.</p>
+      <div class="dialog-actions">
+        <button type="submit" class="secondary-button" value="cancel" data-copy="cancel" autofocus>Peruuta</button>
+        <button type="submit" class="primary-button" value="reset" data-copy="resetDemo">Palauta demo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="create-dialog" aria-labelledby="create-title">
+    <form id="create-form">
+      <h2 id="create-title"></h2>
+      <div class="create-fields" id="create-fields"></div>
+      <p class="conflict-message" id="create-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-button" id="cancel-create" data-copy="cancel">Peruuta</button>
+        <button type="submit" class="primary-button" id="save-create"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

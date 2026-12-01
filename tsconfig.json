@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmitOnError": true,
+    "module": "none",
+    "outFile": "dist/app.js"
+  },
+  "files": ["src/locales.ts", "src/planner.ts", "src/demo.ts", "src/app.ts"]
+}
