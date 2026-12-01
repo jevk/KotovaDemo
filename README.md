@@ -33,4 +33,4 @@ npm run check
 
 Verified the TypeScript build and exercised the demo in Chromium at desktop and mobile widths. Browser checks covered searchable pickers, crew selection and overlap rejection, saved single-worker assignments, Helsinki time limits, all three locales, theme preferences, ISO week rollover, reset, and direct file launch.
 
-The demo covers creating cleaners, sites, and shifts, and assigning, reassigning, or reopening shifts. Edit and delete actions for records, overnight shifts, travel time between sites, and a shared multi-user schedule are outside this demo’s scope.
+Management supports adding, editing, and deleting cleaners and sites. Deleting a record removes it from Management and new shift pickers. Shifts that already reference the record keep those details. Overnight shifts, travel time between sites, and a shared multi-user schedule are outside this demo’s scope.

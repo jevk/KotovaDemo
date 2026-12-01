@@ -20,9 +20,8 @@
       <div class="sidebar-content">
         <p class="nav-label" data-copy="workspace">Työtila</p>
         <nav class="navigation" data-label="plannerViews">
-          <button type="button" class="nav-item" data-view="all" aria-pressed="true"><i class="icon calendar" aria-hidden="true"></i><span data-copy="planner">Vuorosuunnittelu</span></button>
-          <button type="button" class="nav-item" data-view="open" aria-pressed="false"><i class="icon layers" aria-hidden="true"></i><span data-copy="openShifts">Avoimet vuorot</span><span class="nav-count" id="open-count"></span></button>
-          <button type="button" class="nav-item" data-view="management" aria-pressed="false"><i class="icon building" aria-hidden="true"></i><span data-copy="management">Hallinta</span></button>
+          <button type="button" class="nav-item" data-page="planner" aria-pressed="true"><i class="icon calendar" aria-hidden="true"></i><span data-copy="planner">Vuorosuunnittelu</span></button>
+          <button type="button" class="nav-item" data-page="management" aria-pressed="false"><i class="icon building" aria-hidden="true"></i><span data-copy="management">Hallinta</span></button>
         </nav>
       </div>
     </aside>
@@ -91,8 +90,8 @@
               <header class="schedule-header">
                 <div><h2 id="schedule-title"></h2><p id="schedule-subtitle"></p></div>
                 <div class="view-switch" role="group" data-label="filterShifts">
-                  <button type="button" data-view="all" data-copy="all" aria-pressed="true">Kaikki</button>
-                  <button type="button" data-view="open" data-copy="openFilter" aria-pressed="false">Avoimet</button>
+                  <button type="button" data-filter="all" data-copy="all" aria-pressed="true">Kaikki</button>
+                  <button type="button" data-filter="open" data-copy="openFilter" aria-pressed="false">Avoimet</button>
                 </div>
               </header>
               <div class="schedule-columns" aria-hidden="true"><span data-copy="time">Aika</span><span data-copy="site">Kohde</span><span data-copy="cleaner">Siivooja</span><span data-copy="status">Tila</span><span></span></div>
@@ -138,6 +137,7 @@
       <div class="create-fields" id="create-fields"></div>
       <p class="conflict-message" id="create-error" role="alert" hidden></p>
       <div class="dialog-actions">
+        <button type="button" class="secondary-button delete-entry" id="delete-entry" data-copy="deleteEntry" hidden>Poista</button>
         <button type="button" class="secondary-button" id="cancel-create" data-copy="cancel">Peruuta</button>
         <button type="submit" class="primary-button" id="save-create"></button>
       </div>

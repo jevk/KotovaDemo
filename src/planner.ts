@@ -38,8 +38,8 @@ namespace Kotova {
   export class Worker {
     constructor(
       public readonly id: string,
-      public readonly name: string,
-      public readonly initials: string,
+      public name: string,
+      public initials: string,
       public readonly color = "mint",
     ) {}
   }
@@ -52,9 +52,9 @@ namespace Kotova {
   export class Site {
     constructor(
       public readonly id: string,
-      public readonly name: string,
-      public readonly location: string,
-      public readonly details: Readonly<Record<Locale, SiteDetails>>,
+      public name: string,
+      public location: string,
+      public details: Readonly<Record<Locale, SiteDetails>>,
     ) {}
   }
 

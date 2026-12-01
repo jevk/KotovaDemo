@@ -84,7 +84,6 @@ h1, h2, h3, p { margin: 0; }
 }
 .nav-item:hover { background: #285147; color: white; }
 .nav-item[aria-pressed="true"] { color: #f3fbf4; background: #2a5349; }
-.nav-count { margin-left: auto; padding: .08rem .4rem .13rem; border-radius: .35rem; background: #3a6256; color: #f2faf4; font-size: .78rem; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; padding: .75rem clamp(1.35rem, 2.65vw, 2.65rem); background: var(--surface); border-bottom: 1px solid var(--line); }
 .breadcrumbs { display: flex; align-items: center; gap: .65rem; color: var(--muted); font-size: .88rem; }
@@ -224,10 +223,15 @@ dialog p { margin-top: .45rem; color: var(--muted); line-height: 1.45; }
 .management-card header { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: 1rem; border-bottom: 1px solid var(--line); }
 .management-card h2 { font-size: 1.1rem; }
 .management-card ul { margin: 0; padding: 0; list-style: none; }
-.management-card li { display: flex; align-items: center; gap: .65rem; min-height: 3.4rem; overflow-wrap: anywhere; padding: .5rem 1rem; }
 .management-card li + li { border-top: 1px solid var(--line); }
-.management-card li strong { display: block; font-size: .92rem; }
-.management-card li p { margin-top: .15rem; color: var(--muted); font-size: .83rem; }
+.management-entry { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 3.4rem; overflow-wrap: anywhere; padding: .5rem 1rem; border: 0; color: var(--text); background: var(--surface); text-align: left; }
+.management-entry:hover { background: var(--surface-hover); }
+.management-entry:focus-visible { outline-offset: -3px; }
+.management-entry strong { display: block; font-size: .92rem; }
+.management-entry small { display: block; margin-top: .15rem; color: var(--muted); font-size: .83rem; }
+.management-entry > .chevron { margin-left: auto; color: var(--muted); }
+.management-empty { padding: .85rem 1rem; color: var(--muted); font-size: .87rem; }
+.delete-entry { margin-right: auto; color: light-dark(#9a322a, #ffaaa0); }
 .management-card .avatar { width: 2rem; height: 2rem; flex-basis: 2rem; font-size: .72rem; }
 .management-card .site-icon { width: 2rem; height: 2rem; }
 #create-dialog { width: min(27rem, calc(100vw - 2rem)); max-width: none; }
@@ -273,9 +277,6 @@ dialog p { margin-top: .45rem; color: var(--muted); line-height: 1.45; }
 .chevron::before { left: 30%; top: 32%; width: 38%; height: 38%; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); }
 .chevron.left::before { transform: rotate(-135deg); }
 .chevron.down::before { top: 24%; transform: rotate(135deg); }
-.layers::before, .layers::after { left: 22%; width: 57%; height: 57%; border: 1.5px solid currentColor; border-radius: 2px; transform: rotate(45deg) skew(-7deg, -7deg); }
-.layers::before { top: 6%; }
-.layers::after { top: 24%; border-left-color: transparent; border-top-color: transparent; }
 .building::before { inset: 3% 12% 2%; border: 1.5px solid currentColor; border-radius: 2px; }
 .building::after { top: 28%; left: 34%; width: 2px; height: 2px; background: currentColor; box-shadow: 4px 0 currentColor, 0 4px currentColor, 4px 4px currentColor, 2px 8px currentColor; }
 .plus::before { width: 75%; height: 1.5px; inset: calc(50% - .75px) auto auto 12.5%; background: currentColor; }

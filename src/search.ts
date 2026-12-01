@@ -15,6 +15,16 @@ namespace Kotova {
     return text.trim().toLocaleLowerCase(locale).normalize("NFD").replace(/\p{M}/gu, "");
   }
 
+  export function containsInOrder(text: string, query: string) {
+    let position = 0;
+    for (const character of query.replace(/\s/g, "")) {
+      const index = text.indexOf(character, position);
+      if (index === -1) return false;
+      position = index + character.length;
+    }
+    return true;
+  }
+
   export function attachSearchPicker(field: HTMLElement, choices: readonly SearchChoice[], labels: SearchLabels) {
     const input = field.querySelector<HTMLInputElement>('[role="combobox"]')!;
     const value = field.querySelector<HTMLInputElement>('input[type="hidden"]')!;
@@ -61,8 +71,7 @@ namespace Kotova {
 
     function open() {
       const looking = selected?.id === value.value && selected.name === input.value ? "" : normalize(input.value);
-      const words = looking.split(/\s+/);
-      matches = searchable.filter(item => words.every(word => item.text.includes(word))).map(item => item.choice);
+      matches = searchable.filter(item => containsInOrder(item.text, looking)).map(item => item.choice);
       list.replaceChildren(...matches.map((choice, index) => {
         const option = document.createElement("li");
         option.id = `${list.id}-${index}`;

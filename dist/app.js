@@ -16,7 +16,6 @@ const finnish = {
     lightTheme: "Vaalea",
     darkTheme: "Tumma",
     plannerDescription: "Tarkista päivän tilanne ja osoita siivoojat avoimiin vuoroihin.",
-    openDescription: "Katso päivän vuorot, joihin tarvitaan siivooja.",
     weekNavigation: "Viikon valinta",
     week: "Viikko",
     previousWeek: "Edellinen viikko",
@@ -46,6 +45,17 @@ const finnish = {
     sites: "Kohteet",
     newWorker: "Uusi siivooja",
     newSite: "Uusi kohde",
+    editWorker: "Muokkaa siivoojaa",
+    editSite: "Muokkaa kohdetta",
+    saveChanges: "Tallenna muutokset",
+    deleteEntry: "Poista",
+    deleteConfirm: "Poistetaanko tietue käytöstä? Aiemmin luodut vuorot säilyvät.",
+    recordUpdated: "Muutokset tallennettiin.",
+    recordDeleted: "Tietue poistettiin.",
+    recordMissing: "Tietue on jo poistettu.",
+    recordUpdateFailed: "Tietuetta ei voitu päivittää.",
+    noWorkers: "Ei siivoojia",
+    noSites: "Ei kohteita",
     newShift: "Uusi vuoro",
     workerName: "Siivoojan nimi",
     siteName: "Kohteen nimi",
@@ -112,7 +122,6 @@ const english = {
     lightTheme: "Light",
     darkTheme: "Dark",
     plannerDescription: "Plan daily coverage and assign cleaners to open shifts.",
-    openDescription: "See which shifts still need a cleaner on the selected day.",
     weekNavigation: "Week navigation",
     week: "Week",
     previousWeek: "Previous week",
@@ -142,6 +151,17 @@ const english = {
     sites: "Sites",
     newWorker: "New cleaner",
     newSite: "New site",
+    editWorker: "Edit cleaner",
+    editSite: "Edit site",
+    saveChanges: "Save changes",
+    deleteEntry: "Delete",
+    deleteConfirm: "Delete this entry? Existing shifts will be kept.",
+    recordUpdated: "Changes saved.",
+    recordDeleted: "Entry deleted.",
+    recordMissing: "This entry has already been deleted.",
+    recordUpdateFailed: "The entry could not be updated.",
+    noWorkers: "No cleaners",
+    noSites: "No sites",
     newShift: "New shift",
     workerName: "Cleaner name",
     siteName: "Site name",
@@ -208,7 +228,6 @@ const swedish = {
     lightTheme: "Ljust",
     darkTheme: "Mörkt",
     plannerDescription: "Se dagens bemanning och tilldela städare till lediga pass.",
-    openDescription: "Se vilka pass som behöver en städare den valda dagen.",
     weekNavigation: "Välj vecka",
     week: "Vecka",
     previousWeek: "Föregående vecka",
@@ -238,6 +257,17 @@ const swedish = {
     sites: "Objekt",
     newWorker: "Ny städare",
     newSite: "Nytt objekt",
+    editWorker: "Redigera städare",
+    editSite: "Redigera objekt",
+    saveChanges: "Spara ändringar",
+    deleteEntry: "Ta bort",
+    deleteConfirm: "Ta bort den här posten? Befintliga pass sparas.",
+    recordUpdated: "Ändringarna sparades.",
+    recordDeleted: "Posten togs bort.",
+    recordMissing: "Posten har redan tagits bort.",
+    recordUpdateFailed: "Posten kunde inte uppdateras.",
+    noWorkers: "Inga städare",
+    noSites: "Inga objekt",
     newShift: "Nytt pass",
     workerName: "Städarens namn",
     siteName: "Objektets namn",
@@ -482,12 +512,21 @@ var Kotova;
     function createDemoState(overrides) {
         const saved = overrides && typeof overrides === "object" ? overrides : undefined;
         try {
-            const shifts = saved ? demoShifts.map(shift => {
-                const workerId = saved[shift.id];
-                const worker = demoWorkers.find(person => person.id === workerId);
-                return shift.withWorkers(workerId === null ? [] : worker ? [worker] : shift.worker);
-            }) : demoShifts;
-            return { workers: [...demoWorkers], sites: [...demoSites], timetable: new Kotova.Timetable(shifts) };
+            const workers = demoWorkers.map(({ id, name, initials, color }) => new Kotova.Worker(id, name, initials, color));
+            const sites = demoSites.map(({ id, name, location, details }) => new Kotova.Site(id, name, location, details));
+            const shifts = demoShifts.map(shift => {
+                const workerId = saved?.[shift.id];
+                const worker = workers.find(person => person.id === workerId);
+                const assigned = workerId === null ? [] : worker ? [worker] : workers.filter(person => shift.worker.some(original => original.id === person.id));
+                const site = sites.find(item => item.id === shift.site.id);
+                return new Kotova.Shift(shift.id, shift.date, shift.start, shift.end, site, assigned);
+            });
+            return {
+                workers, sites,
+                removedWorkerIds: [],
+                removedSiteIds: [],
+                timetable: new Kotova.Timetable(shifts),
+            };
         }
         catch (error) {
             if (saved)
@@ -497,8 +536,11 @@ var Kotova;
     }
     function takeSnapshot(state) {
         return {
+            version: 2,
             workers: state.workers,
             sites: state.sites,
+            removedWorkerIds: state.removedWorkerIds,
+            removedSiteIds: state.removedSiteIds,
             shifts: state.timetable.shifts.map(({ id, date, start, end, site, worker }) => ({
                 id, date, start, end, siteId: site.id, workerIds: worker.map(person => person.id),
             })),
@@ -511,9 +553,15 @@ var Kotova;
             return createDemoState(value);
         }
         try {
-            // Use current sample details for existing IDs while keeping user-created records.
-            const workers = saved.workers.map(({ id, name, initials, color }) => demoWorkers.find(worker => worker.id === id) ?? new Kotova.Worker(id, name, initials, color));
-            const sites = saved.sites.map(({ id, name, location, details }) => demoSites.find(site => site.id === id) ?? new Kotova.Site(id, name, location, details));
+            // Older snapshots can still contain the original English sample records.
+            const workers = saved.workers.map(record => {
+                const { id, name, initials, color } = saved.version === 2 ? record : demoWorkers.find(item => item.id === record.id) ?? record;
+                return new Kotova.Worker(id, name, initials, color);
+            });
+            const sites = saved.sites.map(record => {
+                const { id, name, location, details } = saved.version === 2 ? record : demoSites.find(item => item.id === record.id) ?? record;
+                return new Kotova.Site(id, name, location, details);
+            });
             if (!workers.every(worker => [worker.id, worker.name, worker.initials, worker.color].every(value => typeof value === "string")) ||
                 !sites.every(site => [site.id, site.name, site.location].every(value => typeof value === "string") &&
                     ["fi", "en", "sv"].every(locale => typeof site.details[locale]?.type === "string" &&
@@ -532,7 +580,11 @@ var Kotova;
                     return createDemoState();
                 shifts.push(new Kotova.Shift(id, date, start, end, site, assigned));
             }
-            return { workers, sites, timetable: new Kotova.Timetable(shifts) };
+            return {
+                workers, sites, timetable: new Kotova.Timetable(shifts),
+                removedWorkerIds: Array.isArray(saved.removedWorkerIds) ? saved.removedWorkerIds.filter(id => workers.some(person => person.id === id)) : [],
+                removedSiteIds: Array.isArray(saved.removedSiteIds) ? saved.removedSiteIds.filter(id => sites.some(site => site.id === id)) : [],
+            };
         }
         catch {
             return createDemoState();
@@ -546,6 +598,17 @@ var Kotova;
         return text.trim().toLocaleLowerCase(locale).normalize("NFD").replace(/\p{M}/gu, "");
     }
     Kotova.normalizeSearch = normalizeSearch;
+    function containsInOrder(text, query) {
+        let position = 0;
+        for (const character of query.replace(/\s/g, "")) {
+            const index = text.indexOf(character, position);
+            if (index === -1)
+                return false;
+            position = index + character.length;
+        }
+        return true;
+    }
+    Kotova.containsInOrder = containsInOrder;
     function attachSearchPicker(field, choices, labels) {
         const input = field.querySelector('[role="combobox"]');
         const value = field.querySelector('input[type="hidden"]');
@@ -589,8 +652,7 @@ var Kotova;
         }
         function open() {
             const looking = selected?.id === value.value && selected.name === input.value ? "" : normalize(input.value);
-            const words = looking.split(/\s+/);
-            matches = searchable.filter(item => words.every(word => item.text.includes(word))).map(item => item.choice);
+            matches = searchable.filter(item => containsInOrder(item.text, looking)).map(item => item.choice);
             list.replaceChildren(...matches.map((choice, index) => {
                 const option = document.createElement("li");
                 option.id = `${list.id}-${index}`;
@@ -679,7 +741,7 @@ var Kotova;
     Kotova.attachSearchPicker = attachSearchPicker;
 })(Kotova || (Kotova = {}));
 (() => {
-    const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift, currentSiteDate, attachSearchPicker, normalizeSearch } = Kotova;
+    const { demoFirstDay: firstDay, restoreDemoState, takeSnapshot, Worker, Site, Shift, currentSiteDate, attachSearchPicker, normalizeSearch, containsInOrder } = Kotova;
     const assignmentsKey = "kotova-demo-assignments-v1";
     const languageKey = "kotova-demo-language-v1";
     const themeKey = "kotova-demo-theme-v1";
@@ -702,13 +764,15 @@ var Kotova;
     let locale = "fi";
     let day = firstDay;
     let week = firstDay;
-    let view = "all";
+    let page = "planner";
+    let filter = "all";
     let selectedShiftId = demoShiftId;
     let selectedWorkerIds;
     let assignmentQuery = "";
     let noticeTimer;
     let shiftEndTimer;
     let createKind = "shift";
+    let editingId;
     try {
         const savedLocale = localStorage.getItem(languageKey);
         if (savedLocale === "en" || savedLocale === "sv")
@@ -820,9 +884,7 @@ var Kotova;
         const dayOfYear = (thursday.getTime() - yearStart.getTime()) / 86_400_000 + 1;
         const weekNumber = String(Math.ceil(dayOfYear / 7)).padStart(2, "0");
         const [year, month, dayOfMonth] = week.split("-");
-        const end = shiftDay(week, 6);
         setText("week-label", `${text().week} ${weekNumber} (${dayOfMonth}.${month}.${year})`);
-        setText("open-count", state.timetable.shifts.filter(shift => shift.date >= week && shift.date <= end && isOpen(shift)).length);
         days.innerHTML = Array.from({ length: 7 }, (_, index) => {
             const date = shiftDay(week, index);
             const value = parseDate(date);
@@ -850,17 +912,20 @@ var Kotova;
     }
     function renderBoard() {
         const copy = text();
-        const managing = view === "management";
-        const title = managing ? copy.management : view === "open" ? copy.openShifts : copy.planner;
+        const managing = page === "management";
+        const title = managing ? copy.management : copy.planner;
         setText("page-title", title);
         setText("breadcrumb", title);
-        setText("page-description", managing ? copy.managementDescription : view === "open" ? copy.openDescription : copy.plannerDescription);
+        setText("page-description", managing ? copy.managementDescription : copy.plannerDescription);
         element("planner-actions").hidden = managing;
         element("reset-demo").hidden = !managing;
         element("planner-page").hidden = managing;
         element("management-page").hidden = !managing;
-        document.querySelectorAll("[data-view]").forEach(button => {
-            button.setAttribute("aria-pressed", String(button.dataset.view === view));
+        document.querySelectorAll("[data-page]").forEach(button => {
+            button.setAttribute("aria-pressed", String(button.dataset.page === page));
+        });
+        document.querySelectorAll("[data-filter]").forEach(button => {
+            button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
         });
         if (managing) {
             window.clearTimeout(shiftEndTimer);
@@ -869,7 +934,7 @@ var Kotova;
         }
         const dailyShifts = state.timetable.shiftsOn(day);
         const open = dailyShifts.filter(isOpen);
-        const visibleShifts = view === "open" ? open : dailyShifts;
+        const visibleShifts = filter === "open" ? open : dailyShifts;
         const selected = visibleShifts.find(shift => shift.id === selectedShiftId) ?? visibleShifts.find(isOpen) ?? visibleShifts[0];
         if (selectedShiftId !== selected?.id)
             clearAssignmentDraft();
@@ -886,10 +951,22 @@ var Kotova;
       </div>`;
         renderDetails(selected);
     }
+    function activeWorkers(assigned = []) {
+        return state.workers.filter(person => !state.removedWorkerIds.includes(person.id) ||
+            assigned.some(worker => worker.id === person.id));
+    }
+    function activeSites() {
+        return state.sites.filter(site => !state.removedSiteIds.includes(site.id));
+    }
     function renderManagement() {
-        element("managed-workers").innerHTML = state.workers.map(cleaner => `<li>${avatar(cleaner)}<strong>${html(cleaner.name)}</strong></li>`).join("");
-        element("managed-sites").innerHTML = state.sites.map(site => `<li><span class="site-icon"><i class="icon building" aria-hidden="true"></i></span>
-        <div><strong>${html(site.name)}</strong><p>${html(site.location)}</p></div></li>`).join("");
+        const chevron = '<i class="icon chevron right" aria-hidden="true"></i>';
+        element("managed-workers").innerHTML = activeWorkers().map(cleaner => `<li><button type="button" class="management-entry" data-edit="worker" data-record-id="${html(cleaner.id)}">
+        ${avatar(cleaner)}<strong>${html(cleaner.name)}</strong>${chevron}</button></li>`).join("") ||
+            `<li class="management-empty">${text().noWorkers}</li>`;
+        element("managed-sites").innerHTML = activeSites().map(site => `<li><button type="button" class="management-entry" data-edit="site" data-record-id="${html(site.id)}">
+        <span class="site-icon"><i class="icon building" aria-hidden="true"></i></span>
+        <span><strong>${html(site.name)}</strong><small>${html(site.location)}</small></span>${chevron}</button></li>`).join("") ||
+            `<li class="management-empty">${text().noSites}</li>`;
     }
     function candidate(shift, cleaner, selection) {
         const copy = text();
@@ -942,7 +1019,7 @@ var Kotova;
               <span class="sr-only">${copy.searchCleaners}</span>
               <input type="search" id="assignment-search" placeholder="${copy.searchCleaners}" value="${html(assignmentQuery)}">
             </label>
-            <div class="assignment-candidates">${state.workers.map(cleaner => candidate(shift, cleaner, selection)).join("")}</div>
+            <div class="assignment-candidates">${activeWorkers(crew).map(cleaner => candidate(shift, cleaner, selection)).join("")}</div>
             <p class="search-empty" id="assignment-empty" role="status" hidden>${copy.noMatches}</p>
           </fieldset>
           <div class="conflict-message" id="conflict" role="status" aria-atomic="true" hidden>
@@ -995,11 +1072,11 @@ var Kotova;
         renderAssignmentState(shift);
     }
     function filterCandidates() {
-        const terms = normalizeSearch(assignmentQuery, locale).split(/\s+/);
+        const query = normalizeSearch(assignmentQuery, locale);
         let hasMatches = false;
         details.querySelectorAll(".candidate").forEach(row => {
             const name = normalizeSearch(row.querySelector(".candidate-name")?.textContent ?? "", locale);
-            row.hidden = !terms.every(term => name.includes(term));
+            row.hidden = !containsInOrder(name, query);
             if (!row.hidden)
                 hasMatches = true;
         });
@@ -1008,7 +1085,7 @@ var Kotova;
     function renderAssignmentState(shift) {
         const copy = text();
         const selection = workerSelection(shift);
-        const overlaps = state.workers.flatMap(person => {
+        const overlaps = activeWorkers(shift.worker).flatMap(person => {
             if (!selection.has(person.id))
                 return [];
             const conflict = state.timetable.findConflict(shift, person);
@@ -1026,7 +1103,8 @@ var Kotova;
         try {
             await updateSchedule(() => {
                 reloadState();
-                const crew = workerIds.map(id => state.workers.find(person => person.id === id)).filter(person => person !== undefined);
+                const choices = activeWorkers(state.timetable.findShift(shift.id)?.worker);
+                const crew = workerIds.map(id => choices.find(person => person.id === id)).filter(person => person !== undefined);
                 const result = crew.length === workerIds.length ? state.timetable.assignCleaners(shift.id, crew) : undefined;
                 const focusWasInDetails = details.contains(document.activeElement);
                 if (!result?.ok) {
@@ -1058,7 +1136,9 @@ var Kotova;
     }
     function render() {
         if (selectedWorkerIds) {
-            selectedWorkerIds = new Set([...selectedWorkerIds].filter(id => state.workers.some(person => person.id === id)));
+            const assigned = selectedShiftId ? state.timetable.findShift(selectedShiftId)?.worker : undefined;
+            const choices = activeWorkers(assigned);
+            selectedWorkerIds = new Set([...selectedWorkerIds].filter(id => choices.some(person => person.id === id)));
         }
         renderWeek();
         renderBoard();
@@ -1093,10 +1173,15 @@ var Kotova;
             list.querySelector(`[data-shift="${CSS.escape(selectedShiftId)}"]`)?.focus({ preventScroll: true });
         }
     });
-    document.querySelectorAll("[data-view]").forEach(button => {
+    document.querySelectorAll("[data-page]").forEach(button => {
         button.addEventListener("click", () => {
-            const value = button.dataset.view;
-            view = value === "open" || value === "management" ? value : "all";
+            page = button.dataset.page === "management" ? "management" : "planner";
+            renderBoard();
+        });
+    });
+    document.querySelectorAll("[data-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+            filter = button.dataset.filter === "open" ? "open" : "all";
             renderBoard();
         });
     });
@@ -1133,8 +1218,8 @@ var Kotova;
         }
         catch { /* The choice still applies on this page. */ }
     });
-    function createTextField(label, name, limit) {
-        return `<label>${label}<input type="text" name="${name}" maxlength="${limit}" required></label>`;
+    function createTextField(label, name, limit, value = "") {
+        return `<label>${label}<input type="text" name="${name}" maxlength="${limit}" value="${html(value)}" required></label>`;
     }
     function createSearchField(label, name, required = false) {
         return `<div class="search-picker" id="picker-${name}">
@@ -1149,23 +1234,29 @@ var Kotova;
       <p class="search-empty" role="status" hidden>${text().noMatches}</p>
     </div>`;
     }
-    function showCreate(kind) {
+    function showCreate(kind, id) {
+        const worker = id && kind === "worker" ? activeWorkers().find(person => person.id === id) : undefined;
+        const site = id && kind === "site" ? activeSites().find(item => item.id === id) : undefined;
+        if (id && !worker && !site)
+            return;
         createKind = kind;
+        editingId = id;
         const copy = text();
         const fields = element("create-fields");
         element("create-error").hidden = true;
+        element("delete-entry").hidden = !id;
         if (kind === "worker") {
-            setText("create-title", copy.newWorker);
-            setText("save-create", copy.saveWorker);
-            fields.innerHTML = createTextField(copy.workerName, "name", 80);
+            setText("create-title", worker ? copy.editWorker : copy.newWorker);
+            setText("save-create", worker ? copy.saveChanges : copy.saveWorker);
+            fields.innerHTML = createTextField(copy.workerName, "name", 80, worker?.name);
         }
         else if (kind === "site") {
-            setText("create-title", copy.newSite);
-            setText("save-create", copy.saveSite);
-            fields.innerHTML = `${createTextField(copy.siteName, "name", 80)}
-        ${createTextField(copy.address, "location", 120)}
-        ${createTextField(copy.workType, "type", 80)}
-        <label>${copy.tasks}<textarea name="tasks" maxlength="240" required></textarea></label>`;
+            setText("create-title", site ? copy.editSite : copy.newSite);
+            setText("save-create", site ? copy.saveChanges : copy.saveSite);
+            fields.innerHTML = `${createTextField(copy.siteName, "name", 80, site?.name)}
+        ${createTextField(copy.address, "location", 120, site?.location)}
+        ${createTextField(copy.workType, "type", 80, site?.details[locale].type)}
+        <label>${copy.tasks}<textarea name="tasks" maxlength="240" required>${html(site?.details[locale].tasks ?? "")}</textarea></label>`;
         }
         else {
             setText("create-title", copy.newShift);
@@ -1179,8 +1270,8 @@ var Kotova;
         ${createSearchField(copy.site, "site", true)}
         ${createSearchField(copy.cleaner, "worker")}`;
             const labels = { locale, chooseMatch: copy.chooseMatch };
-            attachSearchPicker(element("picker-site"), state.sites, { ...labels, placeholder: copy.searchSites });
-            attachSearchPicker(element("picker-worker"), [{ id: "", name: copy.unassigned }, ...state.workers], { ...labels, placeholder: copy.searchCleaners });
+            attachSearchPicker(element("picker-site"), activeSites(), { ...labels, placeholder: copy.searchSites });
+            attachSearchPicker(element("picker-worker"), [{ id: "", name: copy.unassigned }, ...activeWorkers()], { ...labels, placeholder: copy.searchCleaners });
         }
         createDialog.showModal();
     }
@@ -1188,17 +1279,21 @@ var Kotova;
         setText("create-error", message);
         element("create-error").hidden = false;
     }
-    function finishCreate(message) {
+    function finishCreate(message, editedId) {
         persistState();
         createDialog.close();
         render();
+        if (editedId) {
+            const row = document.querySelector(`[data-record-id="${CSS.escape(editedId)}"]`);
+            (row ?? element("page-title")).focus({ preventScroll: true });
+        }
         notifySaved(message);
     }
     function createShift(field) {
         const copy = text();
-        const site = state.sites.find(item => item.id === field("site"));
+        const site = activeSites().find(item => item.id === field("site"));
         const workerId = field("worker");
-        const worker = state.workers.find(item => item.id === workerId);
+        const worker = activeWorkers().find(item => item.id === workerId);
         if (!site || (workerId && !worker)) {
             createError(copy.invalidSelection);
             return;
@@ -1228,13 +1323,15 @@ var Kotova;
         }
         day = shift.date;
         week = shiftDay(day, -((parseDate(day).getUTCDay() + 6) % 7));
-        view = "all";
+        page = "planner";
+        filter = "all";
         selectedShiftId = shift.id;
         clearAssignmentDraft();
         finishCreate(copy.shiftCreated);
     }
     async function saveNewEntry() {
         const kind = createKind;
+        const id = editingId;
         const values = new FormData(createForm);
         const field = (name) => String(values.get(name) ?? "").trim();
         const copy = text();
@@ -1254,13 +1351,30 @@ var Kotova;
                     return;
                 }
                 if (kind === "worker") {
+                    const worker = id ? activeWorkers().find(person => person.id === id) : undefined;
+                    if (id && !worker) {
+                        createError(copy.recordMissing);
+                        return;
+                    }
                     const parts = name.split(/\s+/);
                     const initials = (parts.length === 1 ? parts : [parts[0], parts[parts.length - 1]])
                         .map(part => Array.from(part)[0]).join("").toLocaleUpperCase(locale);
-                    state.workers.push(new Worker(crypto.randomUUID(), name, initials));
-                    finishCreate(copy.workerCreated);
+                    if (worker) {
+                        worker.name = name;
+                        worker.initials = initials;
+                        finishCreate(copy.recordUpdated, id);
+                    }
+                    else {
+                        state.workers.push(new Worker(crypto.randomUUID(), name, initials));
+                        finishCreate(copy.workerCreated);
+                    }
                 }
                 else {
+                    const site = id ? activeSites().find(item => item.id === id) : undefined;
+                    if (id && !site) {
+                        createError(copy.recordMissing);
+                        return;
+                    }
                     const location = field("location");
                     const type = field("type");
                     const tasks = field("tasks");
@@ -1268,11 +1382,22 @@ var Kotova;
                         createError(copy.completeFields);
                         return;
                     }
-                    const siteDetails = { type, tasks };
-                    state.sites.push(new Site(crypto.randomUUID(), name, location, {
-                        fi: siteDetails, en: siteDetails, sv: siteDetails,
-                    }));
-                    finishCreate(copy.siteCreated);
+                    if (site) {
+                        const previous = site.details[locale];
+                        const updatedDetails = (language) => ({
+                            type: type === previous.type ? site.details[language].type : type,
+                            tasks: tasks === previous.tasks ? site.details[language].tasks : tasks,
+                        });
+                        site.name = name;
+                        site.location = location;
+                        site.details = { fi: updatedDetails("fi"), en: updatedDetails("en"), sv: updatedDetails("sv") };
+                        finishCreate(copy.recordUpdated, id);
+                    }
+                    else {
+                        const details = { type, tasks };
+                        state.sites.push(new Site(crypto.randomUUID(), name, location, { fi: details, en: details, sv: details }));
+                        finishCreate(copy.siteCreated);
+                    }
                 }
             });
         }
@@ -1283,6 +1408,51 @@ var Kotova;
             saveButton.disabled = false;
         }
     }
+    async function deleteEntry() {
+        const id = editingId;
+        const kind = createKind;
+        const copy = text();
+        if (!id || kind === "shift" || !window.confirm(copy.deleteConfirm))
+            return;
+        const removeButton = element("delete-entry");
+        const saveButton = element("save-create");
+        removeButton.disabled = true;
+        saveButton.disabled = true;
+        try {
+            await updateSchedule(() => {
+                reloadState();
+                const shifts = state.timetable.shifts;
+                if (kind === "worker") {
+                    if (!activeWorkers().some(person => person.id === id)) {
+                        createError(copy.recordMissing);
+                        return;
+                    }
+                    if (shifts.some(shift => shift.worker.some(person => person.id === id)))
+                        state.removedWorkerIds.push(id);
+                    else
+                        state.workers = state.workers.filter(person => person.id !== id);
+                }
+                else {
+                    if (!activeSites().some(site => site.id === id)) {
+                        createError(copy.recordMissing);
+                        return;
+                    }
+                    if (shifts.some(shift => shift.site.id === id))
+                        state.removedSiteIds.push(id);
+                    else
+                        state.sites = state.sites.filter(site => site.id !== id);
+                }
+                finishCreate(copy.recordDeleted, id);
+            });
+        }
+        catch {
+            createError(copy.recordUpdateFailed);
+        }
+        finally {
+            removeButton.disabled = false;
+            saveButton.disabled = false;
+        }
+    }
     document.querySelectorAll("[data-create]").forEach(button => {
         button.addEventListener("click", () => {
             const kind = button.dataset.create;
@@ -1290,6 +1460,13 @@ var Kotova;
                 showCreate(kind);
         });
     });
+    element("management-page").addEventListener("click", event => {
+        const button = event.target.closest("[data-edit]");
+        const kind = button?.dataset.edit;
+        if (button?.dataset.recordId && (kind === "worker" || kind === "site"))
+            showCreate(kind, button.dataset.recordId);
+    });
+    element("delete-entry").addEventListener("click", () => { void deleteEntry(); });
     element("cancel-create").addEventListener("click", () => createDialog.close());
     createForm.addEventListener("submit", event => {
         event.preventDefault();
@@ -1306,7 +1483,8 @@ var Kotova;
                 persistState();
                 day = firstDay;
                 week = firstDay;
-                view = "all";
+                page = "planner";
+                filter = "all";
                 selectedShiftId = demoShiftId;
                 clearAssignmentDraft();
                 render();

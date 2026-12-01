@@ -45,18 +45,30 @@ namespace Kotova {
   export interface DemoState {
     workers: Worker[];
     sites: Site[];
+    removedWorkerIds: string[];
+    removedSiteIds: string[];
     timetable: Timetable;
   }
 
   function createDemoState(overrides?: unknown): DemoState {
     const saved = overrides && typeof overrides === "object" ? overrides as Record<string, unknown> : undefined;
     try {
-      const shifts = saved ? demoShifts.map(shift => {
-        const workerId = saved[shift.id];
-        const worker = demoWorkers.find(person => person.id === workerId);
-        return shift.withWorkers(workerId === null ? [] : worker ? [worker] : shift.worker);
-      }) : demoShifts;
-      return { workers: [...demoWorkers], sites: [...demoSites], timetable: new Timetable(shifts) };
+      const workers = demoWorkers.map(({ id, name, initials, color }) => new Worker(id, name, initials, color));
+      const sites = demoSites.map(({ id, name, location, details }) => new Site(id, name, location, details));
+      const shifts = demoShifts.map(shift => {
+        const workerId = saved?.[shift.id];
+        const worker = workers.find(person => person.id === workerId);
+        const assigned = workerId === null ? [] : worker ? [worker] : workers.filter(person =>
+          shift.worker.some(original => original.id === person.id));
+        const site = sites.find(item => item.id === shift.site.id)!;
+        return new Shift(shift.id, shift.date, shift.start, shift.end, site, assigned);
+      });
+      return {
+        workers, sites,
+        removedWorkerIds: [],
+        removedSiteIds: [],
+        timetable: new Timetable(shifts),
+      };
     } catch (error) {
       if (saved) return createDemoState();
       throw error;
@@ -65,8 +77,11 @@ namespace Kotova {
 
   export function takeSnapshot(state: DemoState) {
     return {
+      version: 2,
       workers: state.workers,
       sites: state.sites,
+      removedWorkerIds: state.removedWorkerIds,
+      removedSiteIds: state.removedSiteIds,
       shifts: state.timetable.shifts.map(({ id, date, start, end, site, worker }) => ({
         id, date, start, end, siteId: site.id, workerIds: worker.map(person => person.id),
       })),
@@ -84,11 +99,15 @@ namespace Kotova {
     }
 
     try {
-      // Use current sample details for existing IDs while keeping user-created records.
-      const workers = saved.workers.map(({ id, name, initials, color }) =>
-        demoWorkers.find(worker => worker.id === id) ?? new Worker(id, name, initials, color));
-      const sites = saved.sites.map(({ id, name, location, details }) =>
-        demoSites.find(site => site.id === id) ?? new Site(id, name, location, details));
+      // Older snapshots can still contain the original English sample records.
+      const workers = saved.workers.map(record => {
+        const { id, name, initials, color } = saved.version === 2 ? record : demoWorkers.find(item => item.id === record.id) ?? record;
+        return new Worker(id, name, initials, color);
+      });
+      const sites = saved.sites.map(record => {
+        const { id, name, location, details } = saved.version === 2 ? record : demoSites.find(item => item.id === record.id) ?? record;
+        return new Site(id, name, location, details);
+      });
       if (!workers.every(worker => [worker.id, worker.name, worker.initials, worker.color].every(value => typeof value === "string")) ||
           !sites.every(site => [site.id, site.name, site.location].every(value => typeof value === "string") &&
             (["fi", "en", "sv"] as const).every(locale => typeof site.details[locale]?.type === "string" &&
@@ -104,7 +123,11 @@ namespace Kotova {
         if (assigned.length !== ids.length) return createDemoState();
         shifts.push(new Shift(id, date, start, end, site, assigned));
       }
-      return { workers, sites, timetable: new Timetable(shifts) };
+      return {
+        workers, sites, timetable: new Timetable(shifts),
+        removedWorkerIds: Array.isArray(saved.removedWorkerIds) ? saved.removedWorkerIds.filter(id => workers.some(person => person.id === id)) : [],
+        removedSiteIds: Array.isArray(saved.removedSiteIds) ? saved.removedSiteIds.filter(id => sites.some(site => site.id === id)) : [],
+      };
     } catch {
       return createDemoState();
     }
