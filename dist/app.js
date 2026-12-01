@@ -358,44 +358,44 @@ var Kotova;
 var Kotova;
 (function (Kotova) {
     Kotova.demoFirstDay = "2026-12-07";
-    const ava = new Kotova.Worker("ava", "Ava Stone", "AS", "violet");
-    const mia = new Kotova.Worker("mia", "Mia Vale", "MV");
-    const noah = new Kotova.Worker("noah", "Noah Reed", "NR", "ochre");
-    const demoWorkers = [ava, mia, noah];
-    const alder = new Kotova.Site("alder", "Alder House", "12 Alder Lane", {
+    const matti = new Kotova.Worker("ava", "Matti Meikäläinen", "MM", "violet");
+    const liisa = new Kotova.Worker("mia", "Liisa Mallinen", "LM");
+    const teppo = new Kotova.Worker("noah", "Teppo Testaaja", "TT", "ochre");
+    const demoWorkers = [matti, liisa, teppo];
+    const office = new Kotova.Site("alder", "Koivulan toimistotalo", "Kastepilventie 12", {
         fi: { type: "Toimistosiivous", tasks: "Työpöydät, taukotila ja vastaanotto" },
         en: { type: "Office cleaning", tasks: "Desks, break room and reception" },
         sv: { type: "Kontorsstädning", tasks: "Skrivbord, pausrum och reception" },
     });
-    const riverside = new Kotova.Site("riverside", "Riverside Clinic", "24 Meadow Walk", {
+    const clinic = new Kotova.Site("riverside", "Jokirannan klinikka", "Poutaniitynkuja 24", {
         fi: { type: "Klinikkasiivous", tasks: "Lattiat, WC-tilat ja kosketuspinnat" },
         en: { type: "Clinic cleaning", tasks: "Floors, washrooms and touchpoints" },
         sv: { type: "Klinikstädning", tasks: "Golv, toaletter och kontaktytor" },
     });
-    const maple = new Kotova.Site("maple", "Maple Court", "8 Maple Mews", {
+    const apartments = new Kotova.Site("maple", "Vaahterapiha", "Sammalvalonkatu 8", {
         fi: { type: "Asuintalosiivous", tasks: "Aula, hissit ja porraskäytävät" },
         en: { type: "Residential cleaning", tasks: "Lobby, lifts and stairwells" },
         sv: { type: "Trappstädning", tasks: "Entré, hissar och trapphus" },
     });
-    const northline = new Kotova.Site("northline", "Northline Studio", "51 Lantern Road", {
+    const studio = new Kotova.Site("northline", "Pohjatuulen studio", "Revontulensillanpolku 51", {
         fi: { type: "Toimistosiivous", tasks: "Työtilat, keittiö ja roska-astiat" },
         en: { type: "Office cleaning", tasks: "Workspaces, kitchen and bins" },
         sv: { type: "Kontorsstädning", tasks: "Arbetsytor, kök och sopkärl" },
     });
-    const demoSites = [alder, riverside, maple, northline];
+    const demoSites = [office, clinic, apartments, studio];
     const demoShifts = [
-        new Kotova.Shift("mon-alder", Kotova.demoFirstDay, "07:00", "09:00", alder, mia),
-        new Kotova.Shift("mon-riverside", Kotova.demoFirstDay, "09:00", "11:30", riverside),
-        new Kotova.Shift("mon-maple", Kotova.demoFirstDay, "10:00", "12:00", maple, ava),
-        new Kotova.Shift("mon-northline", Kotova.demoFirstDay, "13:00", "15:00", northline, noah),
-        new Kotova.Shift("tue-alder", "2026-12-08", "07:00", "09:00", alder, mia),
-        new Kotova.Shift("tue-maple", "2026-12-08", "10:00", "12:00", maple, ava),
-        new Kotova.Shift("wed-riverside", "2026-12-09", "09:00", "11:30", riverside, noah),
-        new Kotova.Shift("wed-northline", "2026-12-09", "13:00", "15:00", northline),
-        new Kotova.Shift("thu-maple", "2026-12-10", "10:00", "12:00", maple, ava),
-        new Kotova.Shift("fri-alder", "2026-12-11", "07:00", "09:00", alder, mia),
-        new Kotova.Shift("fri-riverside", "2026-12-11", "09:00", "11:30", riverside, noah),
-        new Kotova.Shift("next-alder", "2026-12-14", "07:00", "09:00", alder, mia),
+        new Kotova.Shift("mon-alder", Kotova.demoFirstDay, "07:00", "09:00", office, liisa),
+        new Kotova.Shift("mon-riverside", Kotova.demoFirstDay, "09:00", "11:30", clinic),
+        new Kotova.Shift("mon-maple", Kotova.demoFirstDay, "10:00", "12:00", apartments, matti),
+        new Kotova.Shift("mon-northline", Kotova.demoFirstDay, "13:00", "15:00", studio, teppo),
+        new Kotova.Shift("tue-alder", "2026-12-08", "07:00", "09:00", office, liisa),
+        new Kotova.Shift("tue-maple", "2026-12-08", "10:00", "12:00", apartments, matti),
+        new Kotova.Shift("wed-riverside", "2026-12-09", "09:00", "11:30", clinic, teppo),
+        new Kotova.Shift("wed-northline", "2026-12-09", "13:00", "15:00", studio),
+        new Kotova.Shift("thu-maple", "2026-12-10", "10:00", "12:00", apartments, matti),
+        new Kotova.Shift("fri-alder", "2026-12-11", "07:00", "09:00", office, liisa),
+        new Kotova.Shift("fri-riverside", "2026-12-11", "09:00", "11:30", clinic, teppo),
+        new Kotova.Shift("next-alder", "2026-12-14", "07:00", "09:00", office, liisa),
     ];
     function createDemoState(overrides) {
         const saved = overrides && typeof overrides === "object" ? overrides : undefined;
@@ -427,8 +427,9 @@ var Kotova;
             return createDemoState(value);
         }
         try {
-            const workers = saved.workers.map(({ id, name, initials, color }) => new Kotova.Worker(id, name, initials, color));
-            const sites = saved.sites.map(({ id, name, location, details }) => new Kotova.Site(id, name, location, details));
+            // Use current sample details for existing IDs while keeping user-created records.
+            const workers = saved.workers.map(({ id, name, initials, color }) => demoWorkers.find(worker => worker.id === id) ?? new Kotova.Worker(id, name, initials, color));
+            const sites = saved.sites.map(({ id, name, location, details }) => demoSites.find(site => site.id === id) ?? new Kotova.Site(id, name, location, details));
             if (!workers.every(worker => [worker.id, worker.name, worker.initials, worker.color].every(value => typeof value === "string")) ||
                 !sites.every(site => [site.id, site.name, site.location].every(value => typeof value === "string") &&
                     ["fi", "en", "sv"].every(locale => typeof site.details[locale]?.type === "string" &&

@@ -6,9 +6,9 @@ Kotova helps a cleaning supervisor fill open shifts without double-booking clean
 
 Open [the demo](dist/index.html) in a browser. The checked-in build runs directly from the file. The starting week is **7–13 December 2026**.
 
-1. Select the open **Riverside Clinic** shift on Monday, 7 December.
-2. Select **Ava Stone**. Kotova shows her overlapping **Maple Court** shift from 10:00 to 12:00 and blocks confirmation.
-3. Select **Mia Vale** and confirm the assignment. The Monday coverage counts update immediately. Mia's earlier shift ends at 09:00, when this one starts.
+1. Select the open **Jokirannan klinikka** shift on Monday, 7 December.
+2. Select **Matti Meikäläinen**. Kotova shows his overlapping **Vaahterapiha** shift from 10:00 to 12:00 and blocks confirmation.
+3. Select **Liisa Mallinen** and confirm the assignment. The Monday coverage counts update immediately. Liisa's earlier shift ends at 09:00, when this one starts.
 4. Open **Management** and add a fictional cleaner and site. Return to the planner, choose **New shift**, and select both records. You can also leave the cleaner blank to create an open shift.
 
 Use **Reset demo** to restore the seed data. It preserves your language choice.
